@@ -41,7 +41,10 @@ h2 { font-size: 1.4rem; margin: 0 0 1rem; color: var(--accent); }
 h3 { font-size: 1.1rem; margin: 0; }
 .muted { color: var(--muted); }
 .links, .plain { list-style: none; padding: 0; }
-.links { display: flex; gap: 1.25rem; margin-top: 1.5rem; }
+.links { display: flex; gap: 2rem; margin-top: 2.5rem; }
+.icon { display: inline-flex; color: #a0aec0; font-size: 3rem; line-height: 1; border-radius: 8px; transition: color .2s ease, transform .25s ease, filter .25s ease; }
+.icon svg { display: block; width: 1em; height: 1em; }
+.icon:hover, .icon:focus-visible { color: var(--accent); transform: translateY(-6px) rotate(-6deg) scale(1.08); filter: drop-shadow(0 6px 12px rgba(79, 209, 197, .35)); }
 .points li, .role li { margin-bottom: .4rem; }
 .role { background: var(--surface); border-radius: 10px; padding: 1.1rem 1.3rem; margin-bottom: 1rem; }
 .role-head { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: baseline; }
@@ -55,4 +58,4 @@ h3 { font-size: 1.1rem; margin: 0; }
 .plain li { margin-bottom: .8rem; }
 footer { padding-top: 3rem; padding-bottom: 2rem; font-size: .9rem; }
 @media (max-width: 640px) { .two { grid-template-columns: 1fr; } nav a { margin-left: 0; margin-right: 1rem; } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .icon { transition: color .2s ease; } .icon:hover, .icon:focus-visible { transform: none; filter: none; } }

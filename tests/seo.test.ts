@@ -41,3 +41,11 @@ describe('built home page', () => {
     expect(scripts[0]).not.toContain('src=');
   });
 });
+
+describe('profile links', () => {
+  it('shows the GitLab, GitHub and LinkedIn icons with accessible names', () => {
+    for (const label of ['LinkedIn', 'GitHub', 'GitLab']) {
+      expect(html).toMatch(new RegExp(`aria-label="${label}"[^>]*>\\s*<svg[^>]*aria-hidden="true"`));
+    }
+  });
+});

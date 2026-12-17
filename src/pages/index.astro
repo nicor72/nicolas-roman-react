@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { profile, ai, experience, stack, education, languages, before } from '../data/profile';
+import { icons } from '../data/icons';
 ---
 <Base>
   <header class="wrap top">
@@ -20,10 +21,16 @@ import { profile, ai, experience, stack, education, languages, before } from '..
       <h1>
         {profile.title}<span class="accent">.</span>
       </h1>
-      <p class="focus">{profile.focus} · {profile.location}</p>
+      <p class="focus">{profile.location}</p>
       <p class="lead">{profile.summary}</p>
       <ul class="links">
-        {profile.links.map((l) => <li><a href={l.href} rel="me noopener" target="_blank">{l.label}</a></li>)}
+        {profile.links.map((l) => (
+          <li>
+            <a class="icon" href={l.href} rel="me noopener" target="_blank" aria-label={l.label} title={l.label}>
+              <Fragment set:html={icons[l.icon]} />
+            </a>
+          </li>
+        ))}
       </ul>
       </div>
     </section>

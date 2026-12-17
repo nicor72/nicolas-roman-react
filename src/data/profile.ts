@@ -9,17 +9,16 @@ export interface Role {
 export const profile = {
   name: 'Nicolás Román Hernández',
   title: 'Senior Software Engineer',
-  focus: 'Full stack, frontend-focused',
   location: 'Santiago, Chile',
   url: 'https://nicolasroman.com',
   description:
-    'Senior Software Engineer in Santiago, Chile. Frontend-focused full stack (React, TypeScript) working spec-first with Claude Code, Cursor and custom skills.',
+    'Senior Software Engineer in Santiago, Chile. React and TypeScript, working spec-first with AI: Claude Code, Cursor and custom skills.',
   summary:
     'Software engineer with 10 years building web products. I specialize in frontend with React and TypeScript, with backend experience in Go, Node.js and PHP. I like owning the whole cycle: defining and documenting the solution before writing code, then building, testing, shipping and watching how it behaves in production.',
   links: [
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/nicolasromanhernandez' },
-    { label: 'GitHub', href: 'https://github.com/nicor72' },
-    { label: 'GitLab', href: 'https://gitlab.com/nicor72' },
+    { label: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com/in/nicolasromanhernandez' },
+    { label: 'GitHub', icon: 'github', href: 'https://github.com/nicor72' },
+    { label: 'GitLab', icon: 'gitlab', href: 'https://gitlab.com/nicor72' },
   ],
 };
 
