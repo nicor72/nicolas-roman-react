@@ -1,0 +1,102 @@
+---
+import Base from '../layouts/Base.astro';
+import { profile, ai, experience, stack, education, languages, before } from '../data/profile';
+---
+<Base>
+  <header class="wrap top">
+    <span class="brand">{profile.name}</span>
+    <nav aria-label="Sections">
+      <a href="#ai">AI</a>
+      <a href="#experience">Experience</a>
+      <a href="#stack">Stack</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="sky" id="sky" aria-hidden="true"></div>
+      <div class="wrap">
+      <h1>
+        {profile.title}<span class="accent">.</span>
+      </h1>
+      <p class="focus">{profile.focus} · {profile.location}</p>
+      <p class="lead">{profile.summary}</p>
+      <ul class="links">
+        {profile.links.map((l) => <li><a href={l.href} rel="me noopener" target="_blank">{l.label}</a></li>)}
+      </ul>
+      </div>
+    </section>
+
+    <section id="ai" class="wrap">
+      <h2>{ai.heading}</h2>
+      <p>{ai.intro}</p>
+      <ul class="points">
+        {ai.points.map((p) => <li><strong>{p.label}:</strong> {p.text}</li>)}
+      </ul>
+    </section>
+
+    <section id="experience" class="wrap">
+      <h2>Experience</h2>
+      {experience.map((r) => (
+        <article class="role">
+          <div class="role-head">
+            <h3>{r.company} <span class="muted">· {r.title}</span></h3>
+            <span class="muted dates">{r.start} – {r.end}</span>
+          </div>
+          <ul>{r.points.map((p) => <li>{p}</li>)}</ul>
+        </article>
+      ))}
+      <p class="muted">{before}</p>
+    </section>
+
+    <section id="stack" class="wrap">
+      <h2>Stack</h2>
+      <dl class="stack">
+        {Object.entries(stack).map(([group, items]) => (
+          <div>
+            <dt>{group}</dt>
+            <dd>{items.map((i) => <span class="tag">{i}</span>)}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section id="education" class="wrap two">
+      <div>
+        <h2>Education</h2>
+        <ul class="plain">
+          {education.map((e) => <li><strong>{e.degree}</strong><br /><span class="muted">{e.school} · {e.years}</span></li>)}
+        </ul>
+      </div>
+      <div>
+        <h2>Languages</h2>
+        <ul class="plain">{languages.map((l) => <li>{l}</li>)}</ul>
+      </div>
+    </section>
+
+    <section id="contact" class="wrap">
+      <h2>Contact</h2>
+      <p>The best way to reach me is on <a href={profile.links[0].href} rel="me noopener" target="_blank">LinkedIn</a>.</p>
+    </section>
+  </main>
+
+  <script is:inline>
+    {
+      // Twinkling stars from the original site, drawn once on load.
+      const sky = document.getElementById('sky');
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 150; i++) {
+        const s = document.createElement('span');
+        s.style.top = Math.random() * 100 + '%';
+        s.style.left = Math.random() * 100 + '%';
+        if (!still) s.style.animation = `twinkle ${5 + Math.random() * 5}s linear ${1 + Math.random()}s infinite`;
+        frag.appendChild(s);
+      }
+      sky.appendChild(frag);
+    }
+  </script>
+
+  <footer class="wrap muted">© {new Date().getFullYear()} {profile.name}</footer>
+</Base>
