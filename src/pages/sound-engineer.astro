@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import { profile } from '../data/profile';
+import { sound, featured, groups } from '../data/sound';
+---
+<Base title={`${sound.title} · ${profile.name}`} description={sound.description}>
+  <header class="wrap top">
+    <a class="brand home" href="/">{profile.name}</a>
+    <nav aria-label="Sections">
+      <a href="/">Software</a>
+      <a href={sound.vimeo} rel="me noopener" target="_blank">Vimeo</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="wrap">
+      <h1>{sound.title}<span class="accent">.</span></h1>
+      <p class="lead">{sound.intro}</p>
+      <p class="muted">Before moving into software in 2017, I worked as a sound engineer. These clips are from 2013 to 2015.</p>
+    </section>
+
+    <section class="wrap">
+      <h2>Selected work</h2>
+      <div class="clips">
+        {featured.map((c) => (
+          <figure class="clip">
+            <div class="frame">
+              <iframe
+                src={`https://player.vimeo.com/video/${c.id}?dnt=1&title=0&byline=0&portrait=0`}
+                title={c.title}
+                loading="lazy"
+                allow="fullscreen; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            </div>
+            <figcaption>{c.title} <span class="muted">· {c.date}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    {groups.map((g) => (
+      <section class="wrap">
+        <h2>{g.heading}</h2>
+        <ul class="plain work">
+          {g.clips.map((c) => (
+            <li>
+              <a href={`https://vimeo.com/${c.id}`} rel="noopener" target="_blank">{c.title}</a>
+              <span class="muted"> · {c.date} · {c.length}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    <section class="wrap">
+      <p>All clips are on <a href={sound.vimeo} rel="me noopener" target="_blank">Vimeo</a>. <a href="/">Back to my software work</a>.</p>
+    </section>
+  </main>
+
+  <footer class="wrap muted">© {new Date().getFullYear()} {profile.name}</footer>
+</Base>

@@ -12,37 +12,13 @@ export const profile = {
   location: 'Santiago, Chile',
   url: 'https://nicolasroman.com',
   description:
-    'Senior Software Engineer in Santiago, Chile. React and TypeScript, working spec-first with AI: Claude Code, Cursor and custom skills.',
+    'Senior Software Engineer in Santiago, Chile. React and TypeScript, working spec-first with AI tools and custom skills.',
   summary:
     'Software engineer with 10 years building web products. I specialize in frontend with React and TypeScript, with backend experience in Go, Node.js and PHP. I like owning the whole cycle: defining and documenting the solution before writing code, then building, testing, shipping and watching how it behaves in production.',
   links: [
     { label: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com/in/nicolasromanhernandez' },
     { label: 'GitHub', icon: 'github', href: 'https://github.com/nicor72' },
     { label: 'GitLab', icon: 'gitlab', href: 'https://gitlab.com/nicor72' },
-  ],
-};
-
-export const ai = {
-  heading: 'AI-assisted engineering',
-  intro:
-    'I work spec-first: I write and review the spec or RFC, then build with Claude Code and Cursor.',
-  points: [
-    {
-      label: 'Spec-Driven Development at Mercado Libre',
-      text: 'specs and RFCs before code cut features from weeks to days.',
-    },
-    {
-      label: 'Claude Code skills',
-      text: "I wrote custom skills for specs, code review, tests and repo conventions, so the agent followed our team's standards.",
-    },
-    {
-      label: 'Safe delivery',
-      text: 'feature flags and monitoring with Datadog, New Relic and Grafana to reduce incidents and rollbacks.',
-    },
-    {
-      label: 'Code ownership',
-      text: 'as code owner, I led code reviews and mentoring for my team.',
-    },
   ],
 };
 
@@ -54,8 +30,8 @@ export const experience: Role[] = [
     end: 'Oct 2026',
     points: [
       'Built and maintained high-traffic CRM tools for resolving customer experience cases.',
-      'Adopted Spec-Driven Development with Claude Code and Cursor, with specs and RFCs before code, cutting features from weeks to days.',
-      'Wrote Claude Code skills for specs, code review, tests and repo conventions.',
+      'Adopted Spec-Driven Development with AI tools, with specs and RFCs before code, cutting features from weeks to days.',
+      'Wrote custom skills for our AI tools covering specs, code review, tests and repo conventions.',
       'Used feature flags and monitoring (Datadog, New Relic, Grafana) to reduce incidents and rollbacks.',
       'Code owner of several apps, responsible for code reviews and mentoring on my team.',
     ],
@@ -89,7 +65,7 @@ export const experience: Role[] = [
 ];
 
 export const stack = {
-  'AI tools': ['Claude Code', 'Cursor', 'Spec-Driven Development'],
+  AI: ['AI tools', 'Custom skills', 'Spec-Driven Development'],
   Frontend: ['React', 'TypeScript', 'JavaScript', 'Angular', 'GraphQL', 'Apollo'],
   Backend: ['Node.js', 'Go', 'PHP', 'Laravel', 'CakePHP', 'MySQL'],
   Observability: ['Datadog', 'New Relic', 'Grafana'],
@@ -106,5 +82,7 @@ export const education = [
 
 export const languages = ['Spanish (native)', 'English (intermediate)'];
 
-export const before =
-  'Before software, I worked in audio (2010–2017): location sound and post-production at 8-47 films in Buenos Aires, radio operator at Cooperativa and Agricultura, and live sound for events.';
+export const before = {
+  text: 'Before software, I worked in audio (2010–2017): location sound and post-production at 8-47 films in Buenos Aires, radio operator at Cooperativa and Agricultura, and live sound for events.',
+  link: { label: 'See my sound work', href: '/sound-engineer/' },
+};

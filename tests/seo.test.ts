@@ -30,7 +30,6 @@ describe('built home page', () => {
 
   it('renders the content as HTML, with one h1', () => {
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
-    expect(html).toContain('AI-assisted engineering');
     expect(html).toContain('Mercado Libre');
     expect(html).not.toContain('<div id="root"></div>');
   });
@@ -39,6 +38,35 @@ describe('built home page', () => {
     const scripts = html.match(/<script(?![^>]*application\/ld\+json)[^>]*>/g) ?? [];
     expect(scripts).toHaveLength(1);
     expect(scripts[0]).not.toContain('src=');
+  });
+});
+
+describe('wording', () => {
+  it('names no specific AI product and drops the AI section', () => {
+    expect(html).not.toMatch(/claude|cursor/i);
+    expect(html).not.toContain('AI-assisted engineering');
+    expect(html).toContain('AI tools');
+  });
+
+  it('links the audio background to the sound page', () => {
+    expect(html).toContain('href="/sound-engineer/"');
+  });
+});
+
+describe('sound engineer page', () => {
+  const sound = readFileSync(new URL('../dist/sound-engineer/index.html', import.meta.url), 'utf8');
+
+  it('has its own title, description and canonical', () => {
+    expect(sound).toMatch(/<title>Sound Engineer · Nicolás Román Hernández<\/title>/);
+    expect(sound).toMatch(/<meta name="description" content="[^"]{80,160}"/);
+    expect(sound).toContain('<link rel="canonical" href="https://nicolasroman.com/sound-engineer/"');
+  });
+
+  it('lists all 21 Vimeo clips, four of them embedded', () => {
+    const embeds = sound.match(/player\.vimeo\.com\/video\/\d+/g) ?? [];
+    const links = sound.match(/href="https:\/\/vimeo\.com\/\d+"/g) ?? [];
+    expect(embeds).toHaveLength(4);
+    expect(embeds.length + links.length).toBe(21);
   });
 });
 
