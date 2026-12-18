@@ -5,7 +5,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import Section from '../components/Section.astro';
 import Card from '../components/Card.astro';
 import { profile } from '../data/profile';
-import { music, awatto, featured, moreVideos } from '../data/music';
+import { music, awatto, featured, moreVideos, otherProjects, soundcloudPlayer } from '../data/music';
 ---
 <Base title={`${music.title} · ${profile.name}`} description={music.description}>
   <SiteHeader
@@ -68,6 +68,32 @@ import { music, awatto, featured, moreVideos } from '../data/music';
           <li><strong>{s.venue}</strong><span class="muted"> · {s.date} · {s.place}</span></li>
         ))}
       </ul>
+    </Section>
+
+    <Section title="Other projects">
+      {otherProjects.map((p) => (
+        <Card title={p.name} subtitle={p.role} meta={p.formerly && `Formerly ${p.formerly}`}>
+          <p>{p.text}</p>
+          {p.player && (
+            <iframe
+              class="player"
+              src={soundcloudPlayer(p.player)}
+              title={`${p.name} on SoundCloud`}
+              height="166"
+              loading="lazy"
+              allow="encrypted-media"
+            ></iframe>
+          )}
+          {p.tracks && (
+            <ul class="plain work tracks">
+              {p.tracks.map((t) => (
+                <li><a href={t.href} rel="noopener" target="_blank">{t.title}</a></li>
+              ))}
+            </ul>
+          )}
+          {p.link && <p><a href={p.link.href} rel="noopener" target="_blank">{p.link.label}</a></p>}
+        </Card>
+      ))}
     </Section>
 
     <Section>

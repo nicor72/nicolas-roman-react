@@ -8,9 +8,9 @@ export interface Video {
 export const music = {
   title: 'Music',
   description:
-    'In my free time I play guitar. Awatto, my most active band, is an independent rock band from Santiago de Chile. Live videos, shows and links.',
+    'In my free time I play guitar: Awatto, Dugongo, The Maleta and my solo project, La última fiesta de los romanos. Videos, songs and shows.',
   intro:
-    'In my free time I play guitar. I play in a few bands and have a solo project. The most active one right now is Awatto.',
+    'In my free time I play guitar. I play in a few bands and have a solo project, La última fiesta de los romanos. The most active band right now is Awatto.',
 };
 
 export const awatto = {
@@ -54,3 +54,58 @@ export const moreVideos: Video[] = [
   { id: 'g-KrTfMTi6U', title: 'Awatto - Pantera - En vivo LPA', length: '5:33' },
   { id: 'v0kv2fcwU4o', title: 'Awatto - Ya es tarde - En vivo LPA', length: '4:31' },
 ];
+
+// Other projects. SoundCloud facts are as listed on soundcloud.com/nicolas-roman-h and soundcloud.com/dugongo_project (titles kept as published).
+export interface Track {
+  title: string;
+  href: string;
+}
+
+export interface Project {
+  name: string;
+  formerly?: string;
+  role: string;
+  text: string;
+  player?: string;
+  link?: { label: string; href: string };
+  tracks?: Track[];
+}
+
+const niko = 'https://soundcloud.com/nicolas-roman-h';
+
+export const otherProjects: Project[] = [
+  {
+    name: 'La última fiesta de los romanos',
+    formerly: 'Romans Last Party',
+    role: 'Solo project',
+    text: 'My own songs. It started in English as Romans Last Party and now goes by its Spanish name. New songs are on the way. My older home recordings are on SoundCloud as NiKo´S.',
+    player: niko,
+    link: { label: 'NiKo´S on SoundCloud', href: niko },
+    tracks: [
+      ['Through The Eye', 'through-the-eye'],
+      ['Tormenta Calma', 'tormenta-calma'],
+      ['Caja De Auroras', 'caja-de-auroras'],
+      ['Nacemos Muertos', 'nacemos-muertos'],
+      ['Alicia', 'alicia'],
+      ['IRA', 'ira'],
+      ['Raices', 'raices'],
+      ['Dolar Blue', 'kastro'],
+      ['Vaca Muerta', 'vaca-muerta'],
+    ].map(([title, slug]) => ({ title, href: `${niko}/${slug}` })),
+  },
+  {
+    name: 'Dugongo',
+    role: 'Guitar',
+    text: 'Alternative rock from Santiago, Chile. Our album Submarine came out in 2018.',
+    player: 'https://soundcloud.com/dugongo_project/sets/submarine',
+    link: { label: 'Dugongo on SoundCloud', href: 'https://soundcloud.com/dugongo_project' },
+  },
+  {
+    name: 'The Maleta',
+    role: 'Guitar',
+    text: 'A rock band from 2017. We recorded a set of demos, which are not published yet.',
+  },
+];
+
+export const soundcloudPlayer = (url: string) =>
+  `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&color=%23ff5500&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=false`;

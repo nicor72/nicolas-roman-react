@@ -96,6 +96,18 @@ describe('music page', () => {
     expect(music).toContain('href="https://www.instagram.com/awattobanda/"');
   });
 
+  it('shows the other bands and the solo project with their SoundCloud', () => {
+    for (const name of ['La última fiesta de los romanos', 'Romans Last Party', 'Dugongo', 'The Maleta']) {
+      expect(music).toContain(name);
+    }
+    const players = music.match(/src="https:\/\/w\.soundcloud\.com\/player\/\?url=[^"]+"/g) ?? [];
+    const tracks = music.match(/href="https:\/\/soundcloud\.com\/nicolas-roman-h\/[\w-]+"/g) ?? [];
+    expect(players).toHaveLength(2);
+    expect(tracks).toHaveLength(9);
+    expect(music).toContain('href="https://soundcloud.com/nicolas-roman-h"');
+    expect(music).toContain('href="https://soundcloud.com/dugongo_project"');
+  });
+
   it('shows no email address or phone number', () => {
     expect(music).not.toMatch(/mailto:|tel:|@gmail\.com/);
   });
