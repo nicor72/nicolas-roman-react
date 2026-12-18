@@ -1,66 +1,56 @@
 ---
 import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Section from '../components/Section.astro';
+import Card from '../components/Card.astro';
+import IconLink from '../components/IconLink.astro';
+import TagList from '../components/TagList.astro';
 import { profile, experience, stack, education, languages, before } from '../data/profile';
-import { icons } from '../data/icons';
 ---
 <Base>
-  <header class="wrap top">
-    <span class="brand">{profile.name}</span>
-    <nav aria-label="Sections">
-      <a href="#experience">Experience</a>
-      <a href="#stack">Stack</a>
-      <a href="#contact">Contact</a>
-    </nav>
-  </header>
+  <SiteHeader
+    nav={[
+      { label: 'Experience', href: '#experience' },
+      { label: 'Stack', href: '#stack' },
+      { label: 'Contact', href: '#contact' },
+    ]}
+  />
 
   <main>
     <section class="hero">
       <div class="sky" id="sky" aria-hidden="true"></div>
       <div class="wrap">
-      <h1>
-        {profile.title}<span class="accent">.</span>
-      </h1>
-      <p class="focus">{profile.location}</p>
-      <p class="lead">{profile.summary}</p>
-      <ul class="links">
-        {profile.links.map((l) => (
-          <li>
-            <a class="icon" href={l.href} rel="me noopener" target="_blank" aria-label={l.label} title={l.label}>
-              <Fragment set:html={icons[l.icon]} />
-            </a>
-          </li>
-        ))}
-      </ul>
+        <h1>{profile.title}<span class="accent">.</span></h1>
+        <p class="focus">{profile.location}</p>
+        <p class="lead">{profile.summary}</p>
+        <ul class="links">
+          {profile.links.map((l) => <li><IconLink label={l.label} icon={l.icon} href={l.href} /></li>)}
+        </ul>
       </div>
     </section>
 
-    <section id="experience" class="wrap">
-      <h2>Experience</h2>
+    <Section id="experience" title="Experience">
       {experience.map((r) => (
-        <article class="role">
-          <div class="role-head">
-            <h3>{r.company} <span class="muted">· {r.title}</span></h3>
-            <span class="muted dates">{r.start} – {r.end}</span>
-          </div>
+        <Card title={r.company} subtitle={r.title} meta={`${r.start} – ${r.end}`}>
           <ul>{r.points.map((p) => <li>{p}</li>)}</ul>
-        </article>
+        </Card>
       ))}
       <p class="muted">{before.text} <a href={before.link.href}>{before.link.label}</a>.</p>
-    </section>
+    </Section>
 
-    <section id="stack" class="wrap">
-      <h2>Stack</h2>
+    <Section id="stack" title="Stack">
       <dl class="stack">
         {Object.entries(stack).map(([group, items]) => (
           <div>
             <dt>{group}</dt>
-            <dd>{items.map((i) => <span class="tag">{i}</span>)}</dd>
+            <dd><TagList items={items} /></dd>
           </div>
         ))}
       </dl>
-    </section>
+    </Section>
 
-    <section id="education" class="wrap two">
+    <Section id="education" class="two">
       <div>
         <h2>Education</h2>
         <ul class="plain">
@@ -71,12 +61,11 @@ import { icons } from '../data/icons';
         <h2>Languages</h2>
         <ul class="plain">{languages.map((l) => <li>{l}</li>)}</ul>
       </div>
-    </section>
+    </Section>
 
-    <section id="contact" class="wrap">
-      <h2>Contact</h2>
+    <Section id="contact" title="Contact">
       <p>The best way to reach me is on <a href={profile.links[0].href} rel="me noopener" target="_blank">LinkedIn</a>.</p>
-    </section>
+    </Section>
   </main>
 
   <script is:inline>
@@ -96,5 +85,5 @@ import { icons } from '../data/icons';
     }
   </script>
 
-  <footer class="wrap muted">© {new Date().getFullYear()} {profile.name}</footer>
+  <SiteFooter />
 </Base>

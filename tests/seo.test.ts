@@ -91,3 +91,30 @@ describe('spacing scale', () => {
     expect(offScale).toEqual([]);
   });
 });
+
+describe('navigation and guides', () => {
+  const page = (path: string) => readFileSync(new URL(`../dist/${path}index.html`, import.meta.url), 'utf8');
+  const pages = ['', 'sound-engineer/', 'styleguide/spacing/', 'styleguide/components/'];
+
+  it('links both guides at the bottom of every page', () => {
+    for (const p of pages) {
+      const footer = page(p).split('<footer')[1] ?? '';
+      expect(footer, p).toContain('href="/styleguide/spacing/"');
+      expect(footer, p).toContain('href="/styleguide/components/"');
+    }
+  });
+
+  it('shows a Home link at the top of inner pages', () => {
+    for (const p of pages.slice(1)) {
+      const header = page(p).split('</header>')[0];
+      expect(header, p).toMatch(/<a class="back"[^>]*href="\/"/);
+    }
+  });
+
+  it('keeps the guides out of search results and the sitemap', () => {
+    for (const p of pages.slice(2)) expect(page(p)).toContain('<meta name="robots" content="noindex"');
+    const sitemap = readFileSync(new URL('../dist/sitemap-0.xml', import.meta.url), 'utf8');
+    expect(sitemap).toContain('https://nicolasroman.com/sound-engineer/');
+    expect(sitemap).not.toContain('styleguide');
+  });
+});

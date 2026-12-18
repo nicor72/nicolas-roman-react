@@ -1,0 +1,36 @@
+---
+/**
+ * A card with a title line and content.
+ * variant="surface" (default): filled box, padding 16px / 24px, 12px from the title to the content.
+ * variant="media": no box; the media slot sits on top and the title 8px below it.
+ *
+ * <Card title="Mercado Libre" subtitle="Senior Software Engineer" meta="Dec 2021 – Oct 2026">
+ *   <ul><li>…</li></ul>
+ * </Card>
+ *
+ * <Card variant="media" title="Cine negro" meta="Jun 2015">
+ *   <iframe slot="media" … />
+ * </Card>
+ */
+interface Props {
+  title: string;
+  subtitle?: string;
+  meta?: string;
+  variant?: 'surface' | 'media';
+}
+const { title, subtitle, meta, variant = 'surface' } = Astro.props;
+---
+{variant === 'media' ? (
+  <figure class="card card-media">
+    <div class="frame"><slot name="media" /></div>
+    <figcaption>{title}{meta && <span class="muted"> · {meta}</span>}</figcaption>
+  </figure>
+) : (
+  <article class="card">
+    <div class="card-head">
+      <h3>{title}{subtitle && <span class="muted"> · {subtitle}</span>}</h3>
+      {meta && <span class="muted meta">{meta}</span>}
+    </div>
+    <div class="card-body"><slot /></div>
+  </article>
+)}
