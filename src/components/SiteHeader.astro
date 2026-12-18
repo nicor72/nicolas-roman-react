@@ -1,0 +1,32 @@
+---
+/**
+ * The top bar. On the home page it shows the name; on inner pages (back) it shows a Home link first.
+ * <SiteHeader nav={[{ label: 'Stack', href: '#stack' }]} />
+ * <SiteHeader back nav={[{ label: 'Vimeo', href: 'https://vimeo.com/nicor72', external: true }]} />
+ */
+import { profile } from '../data/profile';
+interface NavItem {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+interface Props {
+  nav?: NavItem[];
+  back?: boolean;
+}
+const { nav = [], back = false } = Astro.props;
+---
+<header class="wrap top">
+  {back ? (
+    <a class="back" href="/"><span aria-hidden="true">←</span> Home</a>
+  ) : (
+    <span class="brand">{profile.name}</span>
+  )}
+  {nav.length > 0 && (
+    <nav aria-label="Sections">
+      {nav.map((n) => (
+        <a href={n.href} {...(n.external ? { rel: 'me noopener', target: '_blank' } : {})}>{n.label}</a>
+      ))}
+    </nav>
+  )}
+</header>

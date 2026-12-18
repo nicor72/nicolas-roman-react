@@ -1,0 +1,120 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
+
+describe('built home page', () => {
+  it('declares the language', () => {
+    expect(html).toMatch(/<html lang="en"/);
+  });
+
+  it('has a title and a meta description', () => {
+    expect(html).toMatch(/<title>Nicolás Román Hernández · Senior Software Engineer<\/title>/);
+    expect(html).toMatch(/<meta name="description" content="[^"]{80,160}"/);
+  });
+
+  it('has canonical and Open Graph tags', () => {
+    expect(html).toContain('<link rel="canonical" href="https://nicolasroman.com/"');
+    for (const prop of ['og:title', 'og:description', 'og:url', 'og:type']) {
+      expect(html).toContain(`property="${prop}"`);
+    }
+  });
+
+  it('ships Person structured data', () => {
+    const match = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s);
+    expect(match).not.toBeNull();
+    const data = JSON.parse(match![1]);
+    expect(data['@type']).toBe('Person');
+    expect(data.sameAs).toContain('https://github.com/nicor72');
+  });
+
+  it('renders the content as HTML, with one h1', () => {
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+    expect(html).toContain('Mercado Libre');
+    expect(html).not.toContain('<div id="root"></div>');
+  });
+
+  it('ships only the small inline star script, no external JavaScript', () => {
+    const scripts = html.match(/<script(?![^>]*application\/ld\+json)[^>]*>/g) ?? [];
+    expect(scripts).toHaveLength(1);
+    expect(scripts[0]).not.toContain('src=');
+  });
+});
+
+describe('wording', () => {
+  it('names no specific AI product and drops the AI section', () => {
+    expect(html).not.toMatch(/claude|cursor/i);
+    expect(html).not.toContain('AI-assisted engineering');
+    expect(html).toContain('AI tools');
+  });
+
+  it('links the audio background to the sound page', () => {
+    expect(html).toContain('href="/sound-engineer/"');
+  });
+});
+
+describe('sound engineer page', () => {
+  const sound = readFileSync(new URL('../dist/sound-engineer/index.html', import.meta.url), 'utf8');
+
+  it('has its own title, description and canonical', () => {
+    expect(sound).toMatch(/<title>Sound Engineer · Nicolás Román Hernández<\/title>/);
+    expect(sound).toMatch(/<meta name="description" content="[^"]{80,160}"/);
+    expect(sound).toContain('<link rel="canonical" href="https://nicolasroman.com/sound-engineer/"');
+  });
+
+  it('lists all 21 Vimeo clips, four of them embedded', () => {
+    const embeds = sound.match(/player\.vimeo\.com\/video\/\d+/g) ?? [];
+    const links = sound.match(/href="https:\/\/vimeo\.com\/\d+"/g) ?? [];
+    expect(embeds).toHaveLength(4);
+    expect(embeds.length + links.length).toBe(21);
+  });
+});
+
+describe('profile links', () => {
+  it('shows the GitLab, GitHub and LinkedIn icons with accessible names', () => {
+    for (const label of ['LinkedIn', 'GitHub', 'GitLab']) {
+      expect(html).toMatch(new RegExp(`aria-label="${label}"[^>]*>\\s*<svg[^>]*aria-hidden="true"`));
+    }
+  });
+});
+
+describe('spacing scale', () => {
+  const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
+
+  it('uses only the spacing tokens for margin, padding and gap', () => {
+    const offScale: string[] = [];
+    for (const [, prop, value] of css.matchAll(/(?<![\w-])((?:margin|padding|gap|row-gap|column-gap)[a-z-]*)\s*:\s*([^;}]+)/g)) {
+      for (const part of value.trim().split(/\s+/)) {
+        if (!/^(0|auto|var\(--space-[1-8]\))$/.test(part)) offScale.push(`${prop}: ${value.trim()}`);
+      }
+    }
+    expect(offScale).toEqual([]);
+  });
+});
+
+describe('navigation and guides', () => {
+  const page = (path: string) => readFileSync(new URL(`../dist/${path}index.html`, import.meta.url), 'utf8');
+  const pages = ['', 'sound-engineer/', 'styleguide/spacing/', 'styleguide/components/'];
+
+  it('links both guides at the bottom of every page', () => {
+    for (const p of pages) {
+      const footer = page(p).split('<footer')[1] ?? '';
+      expect(footer, p).toContain('href="/styleguide/spacing/"');
+      expect(footer, p).toContain('href="/styleguide/components/"');
+    }
+  });
+
+  it('shows a Home link at the top of inner pages', () => {
+    for (const p of pages.slice(1)) {
+      const header = page(p).split('</header>')[0];
+      expect(header, p).toMatch(/<a class="back"[^>]*href="\/"/);
+    }
+  });
+
+  it('keeps the guides out of search results and the sitemap', () => {
+    for (const p of pages.slice(2)) expect(page(p)).toContain('<meta name="robots" content="noindex"');
+    const sitemap = readFileSync(new URL('../dist/sitemap-0.xml', import.meta.url), 'utf8');
+    expect(sitemap).toContain('https://nicolasroman.com/sound-engineer/');
+    expect(sitemap).not.toContain('styleguide');
+  });
+});

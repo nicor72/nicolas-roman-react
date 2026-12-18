@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Section from '../../components/Section.astro';
+import { profile } from '../../data/profile';
+import { scale, rules, elements } from '../../data/spacing';
+---
+<Base title={`Spacing guide · ${profile.name}`} description="The spacing scale of nicolasroman.com: eight steps from 4 to 64px, the rules for using them and the value of every element." noindex>
+  <SiteHeader back nav={[{ label: 'Components', href: '/styleguide/components/' }]} />
+  <main>
+    <Section>
+      <h1>Spacing guide<span class="accent">.</span></h1>
+      <p class="lead">Every margin, padding and gap on this site uses one of eight steps. The tokens live in <code>src/styles/global.css</code>, and a test fails if a value off the scale is added.</p>
+    </Section>
+
+    <Section title="Scale">
+      <ul class="plain scale">
+        {scale.map((s) => (
+          <li>
+            <code>{s.token}</code>
+            <span class="muted">{s.px}px</span>
+            <span class="bar" style={`width:${s.px}px`}></span>
+          </li>
+        ))}
+      </ul>
+    </Section>
+
+    <Section title="Rules">
+      <ul class="plain">{rules.map((r) => <li>{r}</li>)}</ul>
+    </Section>
+
+    <Section title="Every element">
+      <p>Use these to check the page in the browser's developer tools. The values are the same at every screen width; under 640px the Education and Languages columns stack.</p>
+      {elements.map((g) => (
+        <div class="spec">
+          <h3>{g.area}</h3>
+          <div class="table">
+            <table>
+              <thead><tr><th>Element</th><th>Pixels</th><th>Token</th></tr></thead>
+              <tbody>
+                {g.items.map((i) => <tr><td>{i.name}</td><td>{i.px}</td><td><code>{i.token}</code></td></tr>)}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ))}
+    </Section>
+  </main>
+  <SiteFooter />
+</Base>

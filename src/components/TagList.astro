@@ -1,0 +1,12 @@
+---
+/**
+ * A wrapping row of tags with an 8px gap.
+ * <TagList items={['React', 'TypeScript']} />
+ */
+import Tag from './Tag.astro';
+interface Props {
+  items: string[];
+}
+const { items } = Astro.props;
+---
+<div class="tags">{items.map((i) => <Tag>{i}</Tag>)}</div>

@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Section from '../components/Section.astro';
+import Card from '../components/Card.astro';
+import IconLink from '../components/IconLink.astro';
+import TagList from '../components/TagList.astro';
+import { profile, experience, stack, education, languages, before } from '../data/profile';
+---
+<Base>
+  <SiteHeader
+    nav={[
+      { label: 'Experience', href: '#experience' },
+      { label: 'Stack', href: '#stack' },
+      { label: 'Contact', href: '#contact' },
+    ]}
+  />
+
+  <main>
+    <section class="hero">
+      <div class="sky" id="sky" aria-hidden="true"></div>
+      <div class="wrap">
+        <h1>{profile.title}<span class="accent">.</span></h1>
+        <p class="focus">{profile.location}</p>
+        <p class="lead">{profile.summary}</p>
+        <ul class="links">
+          {profile.links.map((l) => <li><IconLink label={l.label} icon={l.icon} href={l.href} /></li>)}
+        </ul>
+      </div>
+    </section>
+
+    <Section id="experience" title="Experience">
+      {experience.map((r) => (
+        <Card title={r.company} subtitle={r.title} meta={`${r.start} – ${r.end}`}>
+          <ul>{r.points.map((p) => <li>{p}</li>)}</ul>
+        </Card>
+      ))}
+      <p class="muted">{before.text} <a href={before.link.href}>{before.link.label}</a>.</p>
+    </Section>
+
+    <Section id="stack" title="Stack">
+      <dl class="stack">
+        {Object.entries(stack).map(([group, items]) => (
+          <div>
+            <dt>{group}</dt>
+            <dd><TagList items={items} /></dd>
+          </div>
+        ))}
+      </dl>
+    </Section>
+
+    <Section id="education" class="two">
+      <div>
+        <h2>Education</h2>
+        <ul class="plain">
+          {education.map((e) => <li><strong>{e.degree}</strong><br /><span class="muted">{e.school} · {e.years}</span></li>)}
+        </ul>
+      </div>
+      <div>
+        <h2>Languages</h2>
+        <ul class="plain">{languages.map((l) => <li>{l}</li>)}</ul>
+      </div>
+    </Section>
+
+    <Section id="contact" title="Contact">
+      <p>The best way to reach me is on <a href={profile.links[0].href} rel="me noopener" target="_blank">LinkedIn</a>.</p>
+    </Section>
+  </main>
+
+  <script is:inline>
+    {
+      // Twinkling stars from the original site, drawn once on load.
+      const sky = document.getElementById('sky');
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 150; i++) {
+        const s = document.createElement('span');
+        s.style.top = Math.random() * 100 + '%';
+        s.style.left = Math.random() * 100 + '%';
+        if (!still) s.style.animation = `twinkle ${5 + Math.random() * 5}s linear ${1 + Math.random()}s infinite`;
+        frag.appendChild(s);
+      }
+      sky.appendChild(frag);
+    }
+  </script>
+
+  <SiteFooter />
+</Base>

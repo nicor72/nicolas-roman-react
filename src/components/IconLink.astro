@@ -1,0 +1,16 @@
+---
+/**
+ * An icon-only link with an accessible name and a hover lift.
+ * <IconLink label="GitHub" icon="github" href="https://github.com/nicor72" />
+ */
+import { icons } from '../data/icons';
+interface Props {
+  label: string;
+  icon: keyof typeof icons;
+  href: string;
+}
+const { label, icon, href } = Astro.props;
+---
+<a class="icon" href={href} rel="me noopener" target="_blank" aria-label={label} title={label}>
+  <Fragment set:html={icons[icon]} />
+</a>

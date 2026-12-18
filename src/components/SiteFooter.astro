@@ -1,0 +1,14 @@
+---
+/**
+ * The bottom of every page: copyright and the links to the two guides.
+ * <SiteFooter />
+ */
+import { profile } from '../data/profile';
+---
+<footer class="wrap muted footer">
+  <span>© {new Date().getFullYear()} {profile.name}</span>
+  <nav aria-label="Guides">
+    <a href="/styleguide/spacing/">Spacing guide</a>
+    <a href="/styleguide/components/">Components</a>
+  </nav>
+</footer>

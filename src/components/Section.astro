@@ -1,0 +1,16 @@
+---
+/**
+ * A page section: centered column, 64px above (--space-8), optional h2 with 16px below it.
+ * <Section id="stack" title="Stack">…</Section>
+ */
+interface Props {
+  id?: string;
+  title?: string;
+  class?: string;
+}
+const { id, title, class: className } = Astro.props;
+---
+<section id={id} class:list={['wrap', className]}>
+  {title && <h2>{title}</h2>}
+  <slot />
+</section>
