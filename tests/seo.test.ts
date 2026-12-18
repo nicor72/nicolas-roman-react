@@ -77,3 +77,17 @@ describe('profile links', () => {
     }
   });
 });
+
+describe('spacing scale', () => {
+  const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
+
+  it('uses only the spacing tokens for margin, padding and gap', () => {
+    const offScale: string[] = [];
+    for (const [, prop, value] of css.matchAll(/(?<![\w-])((?:margin|padding|gap|row-gap|column-gap)[a-z-]*)\s*:\s*([^;}]+)/g)) {
+      for (const part of value.trim().split(/\s+/)) {
+        if (!/^(0|auto|var\(--space-[1-8]\))$/.test(part)) offScale.push(`${prop}: ${value.trim()}`);
+      }
+    }
+    expect(offScale).toEqual([]);
+  });
+});
