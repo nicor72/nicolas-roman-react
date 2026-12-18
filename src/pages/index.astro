@@ -6,7 +6,7 @@ import Section from '../components/Section.astro';
 import Card from '../components/Card.astro';
 import IconLink from '../components/IconLink.astro';
 import TagList from '../components/TagList.astro';
-import { profile, experience, stack, education, languages, before } from '../data/profile';
+import { profile, experience, stack, education, languages, before, hobby } from '../data/profile';
 ---
 <Base>
   <SiteHeader
@@ -37,6 +37,7 @@ import { profile, experience, stack, education, languages, before } from '../dat
         </Card>
       ))}
       <p class="muted">{before.text} <a href={before.link.href}>{before.link.label}</a>.</p>
+      <p class="muted">{hobby.text} <a href={hobby.link.href}>{hobby.link.label}</a>.</p>
     </Section>
 
     <Section id="stack" title="Stack">

@@ -70,6 +70,37 @@ describe('sound engineer page', () => {
   });
 });
 
+describe('music page', () => {
+  const music = readFileSync(new URL('../dist/music/index.html', import.meta.url), 'utf8');
+
+  it('is linked from the home page', () => {
+    expect(html).toContain('href="/music/"');
+  });
+
+  it('has its own title, description and canonical', () => {
+    expect(music).toMatch(/<title>Music · Nicolás Román Hernández<\/title>/);
+    expect(music).toMatch(/<meta name="description" content="[^"]{80,160}"/);
+    expect(music).toContain('<link rel="canonical" href="https://nicolasroman.com/music/"');
+  });
+
+  it('embeds four Awatto videos without tracking cookies and links the other nine', () => {
+    const embeds = music.match(/youtube-nocookie\.com\/embed\/[\w-]+/g) ?? [];
+    const links = music.match(/href="https:\/\/www\.youtube\.com\/watch\?v=[\w-]+"/g) ?? [];
+    expect(embeds).toHaveLength(4);
+    expect(links).toHaveLength(9);
+    expect(music).not.toContain('www.youtube.com/embed/');
+  });
+
+  it('links the band on YouTube and Instagram', () => {
+    expect(music).toContain('href="https://www.youtube.com/@AwattoBanda"');
+    expect(music).toContain('href="https://www.instagram.com/awattobanda/"');
+  });
+
+  it('shows no email address or phone number', () => {
+    expect(music).not.toMatch(/mailto:|tel:|@gmail\.com/);
+  });
+});
+
 describe('profile links', () => {
   it('shows the GitLab, GitHub and LinkedIn icons with accessible names', () => {
     for (const label of ['LinkedIn', 'GitHub', 'GitLab']) {
@@ -94,7 +125,7 @@ describe('spacing scale', () => {
 
 describe('navigation and guides', () => {
   const page = (path: string) => readFileSync(new URL(`../dist/${path}index.html`, import.meta.url), 'utf8');
-  const pages = ['', 'sound-engineer/', 'styleguide/spacing/', 'styleguide/components/'];
+  const pages = ['', 'sound-engineer/', 'music/', 'styleguide/spacing/', 'styleguide/components/'];
 
   it('links both guides at the bottom of every page', () => {
     for (const p of pages) {
@@ -112,9 +143,10 @@ describe('navigation and guides', () => {
   });
 
   it('keeps the guides out of search results and the sitemap', () => {
-    for (const p of pages.slice(2)) expect(page(p)).toContain('<meta name="robots" content="noindex"');
+    for (const p of pages.slice(3)) expect(page(p)).toContain('<meta name="robots" content="noindex"');
     const sitemap = readFileSync(new URL('../dist/sitemap-0.xml', import.meta.url), 'utf8');
     expect(sitemap).toContain('https://nicolasroman.com/sound-engineer/');
+    expect(sitemap).toContain('https://nicolasroman.com/music/');
     expect(sitemap).not.toContain('styleguide');
   });
 });

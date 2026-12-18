@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Section from '../components/Section.astro';
+import Card from '../components/Card.astro';
+import { profile } from '../data/profile';
+import { music, awatto, featured, moreVideos } from '../data/music';
+---
+<Base title={`${music.title} · ${profile.name}`} description={music.description}>
+  <SiteHeader
+    back
+    nav={[
+      { label: 'YouTube', href: awatto.youtube, external: true },
+      { label: 'Instagram', href: awatto.instagram, external: true },
+    ]}
+  />
+
+  <main>
+    <Section>
+      <h1>{music.title}<span class="accent">.</span></h1>
+      <p class="lead">{music.intro}</p>
+    </Section>
+
+    <Section title={awatto.name}>
+      <p class="muted">{awatto.tagline}</p>
+      {awatto.bio.map((p) => <p>{p}</p>)}
+      <ul class="plain work">
+        {awatto.members.map((m) => (
+          <li>{m.name}<span class="muted"> · {m.role}</span></li>
+        ))}
+      </ul>
+    </Section>
+
+    <Section title="Live videos">
+      <div class="clips">
+        {featured.map((v) => (
+          <Card variant="media" title={v.title} meta={v.length}>
+            <iframe
+              slot="media"
+              src={`https://www.youtube-nocookie.com/embed/${v.id}`}
+              title={v.title}
+              loading="lazy"
+              allow="encrypted-media; picture-in-picture; fullscreen"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </Card>
+        ))}
+      </div>
+    </Section>
+
+    <Section title="More on YouTube">
+      <p class="muted">LPA is La Puerta Amarilla, in La Reina, Santiago.</p>
+      <ul class="plain work">
+        {moreVideos.map((v) => (
+          <li>
+            <a href={`https://www.youtube.com/watch?v=${v.id}`} rel="noopener" target="_blank">{v.title}</a>
+            <span class="muted"> · {v.length}</span>
+          </li>
+        ))}
+      </ul>
+    </Section>
+
+    <Section title="Recent shows">
+      <ul class="plain work">
+        {awatto.shows.map((s) => (
+          <li><strong>{s.venue}</strong><span class="muted"> · {s.date} · {s.place}</span></li>
+        ))}
+      </ul>
+    </Section>
+
+    <Section>
+      <p>Follow Awatto on <a href={awatto.youtube} rel="noopener" target="_blank">YouTube</a> and <a href={awatto.instagram} rel="noopener" target="_blank">Instagram</a>. <a href="/">Back to my software work</a>.</p>
+    </Section>
+  </main>
+
+  <SiteFooter />
+</Base>
