@@ -49,7 +49,7 @@ footer.wrap { padding-block: var(--space-8) var(--space-7); font-size: .9rem; }
 .back:hover { text-decoration: underline; }
 
 /* Hero */
-.hero { position: relative; overflow: hidden; padding-block: var(--space-8); min-height: 80vh; display: flex; align-items: center; }
+.hero { position: relative; overflow: hidden; padding-block: var(--space-8); }
 .hero .wrap { position: relative; width: 100%; }
 .hero + section { padding-top: 0; }
 main > section:first-child:not(.hero) { padding-top: var(--space-6); }

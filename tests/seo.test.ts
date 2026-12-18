@@ -73,8 +73,12 @@ describe('sound engineer page', () => {
 describe('music page', () => {
   const music = readFileSync(new URL('../dist/music/index.html', import.meta.url), 'utf8');
 
-  it('is linked from the home page', () => {
-    expect(html).toContain('href="/music/"');
+  it('is linked from its own section at the end of the home page, after Contact', () => {
+    const contact = html.indexOf('id="contact"');
+    const section = html.indexOf('id="music"');
+    expect(contact).toBeGreaterThan(-1);
+    expect(section).toBeGreaterThan(contact);
+    expect(html.indexOf('href="/music/"')).toBeGreaterThan(section);
   });
 
   it('has its own title, description and canonical', () => {

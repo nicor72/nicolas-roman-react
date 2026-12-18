@@ -37,7 +37,6 @@ import { profile, experience, stack, education, languages, before, hobby } from 
         </Card>
       ))}
       <p class="muted">{before.text} <a href={before.link.href}>{before.link.label}</a>.</p>
-      <p class="muted">{hobby.text} <a href={hobby.link.href}>{hobby.link.label}</a>.</p>
     </Section>
 
     <Section id="stack" title="Stack">
@@ -66,6 +65,10 @@ import { profile, experience, stack, education, languages, before, hobby } from 
 
     <Section id="contact" title="Contact">
       <p>The best way to reach me is on <a href={profile.links[0].href} rel="me noopener" target="_blank">LinkedIn</a>.</p>
+    </Section>
+
+    <Section id="music" title="Music">
+      <p>{hobby.text} <a href={hobby.link.href}>{hobby.link.label}</a>.</p>
     </Section>
   </main>
 
