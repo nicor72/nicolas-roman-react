@@ -86,3 +86,8 @@ export const before = {
   text: 'Before software, I worked in audio (2010–2017): location sound and post-production at 8-47 films in Buenos Aires, radio operator at Cooperativa and Agricultura, and live sound for events.',
   link: { label: 'See my sound work', href: '/sound-engineer/' },
 };
+
+export const hobby = {
+  text: 'Outside work, I play guitar in Awatto, an independent rock band from Santiago, and in a few other projects.',
+  link: { label: 'See my music', href: '/music/' },
+};
