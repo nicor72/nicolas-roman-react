@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Section from '../../components/Section.astro';
+import TagList from '../../components/TagList.astro';
+import { profile } from '../../data/profile';
+import { blog, formatDate, languageName } from '../../data/blog';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+---
+<Base title={`${blog.title} · ${profile.name}`} description={blog.description} ogType="website">
+  <SiteHeader back nav={[{ label: 'RSS', href: '/blog/rss.xml' }]} />
+
+  <main>
+    <Section>
+      <h1>{blog.title}<span class="accent">.</span></h1>
+      <p class="lead">{blog.intro}</p>
+    </Section>
+
+    <Section title="Posts">
+      <ul class="plain posts">
+        {posts.map((post) => (
+          <li>
+            <article lang={post.data.lang}>
+              <h3><a href={`/blog/${post.id}/`}>{post.data.title}</a></h3>
+              <p class="muted meta">
+                <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date, post.data.lang)}</time>
+                {post.data.lang !== 'en' && <span> · {languageName[post.data.lang]}</span>}
+              </p>
+              <p>{post.data.description}</p>
+              {post.data.tags.length > 0 && <TagList items={post.data.tags} />}
+            </article>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  </main>
+
+  <SiteFooter />
+</Base>

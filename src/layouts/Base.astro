@@ -6,9 +6,22 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  /** Page language. The site is in English; a post can be in Spanish. */
+  lang?: 'en' | 'es';
+  /** Open Graph type: "profile" for the site pages, "article" for blog posts. */
+  ogType?: 'profile' | 'website' | 'article';
+  /** Extra structured data for this page, such as a BlogPosting. */
+  ld?: Record<string, unknown>;
 }
 
-const { title = `${profile.name} · ${profile.title}`, description = profile.description, noindex = false } = Astro.props;
+const {
+  title = `${profile.name} · ${profile.title}`,
+  description = profile.description,
+  noindex = false,
+  lang = 'en',
+  ogType = 'profile',
+  ld,
+} = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
 const personLd = {
@@ -23,7 +36,7 @@ const personLd = {
 };
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -35,17 +48,19 @@ const personLd = {
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#1a202c" />
 
-    <meta property="og:type" content="profile" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={profile.name} />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale" content={lang === 'es' ? 'es_CL' : 'en_US'} />
+    <link rel="alternate" type="application/rss+xml" title={`Blog · ${profile.name}`} href="/blog/rss.xml" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
 
     <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
+    {ld && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
   </head>
   <body>
     <slot />

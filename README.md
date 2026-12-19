@@ -17,3 +17,20 @@ npm run build   # static output in dist/
 ```
 
 Content lives in `src/data/profile.ts`.
+
+## Blog
+
+Posts are Markdown files in `src/content/blog/`. The file name is the URL (`fooocus-colab-api.md` → `/blog/fooocus-colab-api/`). Each post starts with:
+
+```yaml
+---
+title: Post title
+description: 80 to 160 characters for search results and link previews.
+date: 2026-12-19
+lang: es        # en or es
+tags: [Astro, IA]
+draft: false    # true keeps it out of the site and the feed
+---
+```
+
+The blog index is `/blog/` and the feed is `/blog/rss.xml`.
