@@ -93,20 +93,13 @@ Los números de cada paso y de cada control pueden cambiar entre versiones de Fo
 
 ### El script
 
-Instala la única dependencia que necesita:
-
-```bash
-pip install websockets
-```
-
-Guárdalo como `fooocus_api.py`:
+Guárdalo como `fooocus_api.py`. Usa el paquete `websockets`, porque Fooocus recibe los pedidos por un websocket; si no lo tienes, instálalo con `pip install websockets`.
 
 ```python
 #!/usr/bin/env python3
 """Genera imágenes con un Fooocus que corre en Colab (link gradio.live).
 
 Uso:
-  pip install websockets
   python fooocus_api.py --host https://XXXX.gradio.live \
       --prompt "a lighthouse on a cliff at sunset, watercolor" --n 1
 
