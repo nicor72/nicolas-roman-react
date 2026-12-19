@@ -82,7 +82,7 @@ Desde ahí, cada imagen queda también en la carpeta **fooocus_outputs** de tu D
 
 Copia el link `.gradio.live` y pégaselo a tu agente junto con lo que quieres. Sirve cualquier agente que pueda ejecutar código y conectarse a internet. Algunos pedidos que funcionan:
 
-- "Este es mi Fooocus: https://xxxx.gradio.live. Genera 2 imágenes de un faro rojo en un acantilado al atardecer, estilo acuarela, en 1024×1024."
+- "Este es mi Fooocus: `https://xxxx.gradio.live`. Genera 2 imágenes de un faro rojo en un acantilado al atardecer, estilo acuarela, en 1024×1024."
 - "Hazme 4 versiones en formato vertical, en modo Quality."
 - "Me gusta la segunda. Usa la misma semilla y cambia solo el cielo por una tormenta."
 - "Sácale los estilos y prueba con un look de cómic europeo, con tinta y colores pastel."
