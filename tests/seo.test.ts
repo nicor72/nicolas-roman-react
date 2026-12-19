@@ -95,7 +95,8 @@ describe('music page', () => {
     expect(music).not.toContain('LPA is La Puerta Amarilla');
     expect(music).not.toMatch(/youtube\.com\/watch\?v=/);
     expect(music).not.toContain('www.youtube.com/embed/');
-    expect(music).toContain('More on YouTube');
+    expect(music).not.toContain('More on YouTube');
+    expect(music).toMatch(/Follow Awatto on <a[^>]*>YouTube<\/a> and <a[^>]*>Instagram<\/a>/);
   });
 
   it('has only the Home link in its top bar', () => {
