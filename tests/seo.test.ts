@@ -87,12 +87,16 @@ describe('music page', () => {
     expect(music).toContain('<link rel="canonical" href="https://nicolasroman.com/music/"');
   });
 
-  it('embeds four Awatto videos without tracking cookies and links the other nine', () => {
+  it('embeds four Awatto videos without tracking cookies and no longer lists the rest', () => {
     const embeds = music.match(/youtube-nocookie\.com\/embed\/[\w-]+/g) ?? [];
-    const links = music.match(/href="https:\/\/www\.youtube\.com\/watch\?v=[\w-]+"/g) ?? [];
     expect(embeds).toHaveLength(4);
-    expect(links).toHaveLength(9);
+    expect(music).not.toMatch(/youtube\.com\/watch\?v=/);
     expect(music).not.toContain('www.youtube.com/embed/');
+    expect(music).toContain('More on YouTube');
+  });
+
+  it('leaves out the line-up', () => {
+    expect(music).not.toContain('Guitar and backing vocals');
   });
 
   it('links the band on YouTube and Instagram', () => {
@@ -100,16 +104,18 @@ describe('music page', () => {
     expect(music).toContain('href="https://www.instagram.com/awattobanda/"');
   });
 
-  it('shows the other bands and the solo project with their SoundCloud', () => {
-    for (const name of ['La última fiesta de los romanos', 'Romans Last Party', 'Dugongo', 'The Maleta']) {
-      expect(music).toContain(name);
-    }
+  it('shows Dugongo above the solo project, each with its SoundCloud, and no track list', () => {
+    const others = music.indexOf('Other projects');
+    const dugongo = music.indexOf('Dugongo', others);
+    const solo = music.indexOf('La última fiesta de los romanos', others);
+    expect(dugongo).toBeGreaterThan(others);
+    expect(solo).toBeGreaterThan(dugongo);
+    expect(music).toContain('Romans Last Party');
+    expect(music).not.toContain('The Maleta');
     const players = music.match(/src="https:\/\/w\.soundcloud\.com\/player\/\?url=[^"]+"/g) ?? [];
-    const tracks = music.match(/href="https:\/\/soundcloud\.com\/nicolas-roman-h\/[\w-]+"/g) ?? [];
     expect(players).toHaveLength(2);
-    expect(tracks).toHaveLength(9);
-    expect(music).toContain('href="https://soundcloud.com/nicolas-roman-h"');
-    expect(music).toContain('href="https://soundcloud.com/dugongo_project"');
+    expect(music).not.toMatch(/href="https:\/\/soundcloud\.com\/nicolas-roman-h\/[\w-]+"/);
+    expect(music.match(/More on SoundCloud/g) ?? []).toHaveLength(2);
   });
 
   it('shows no email address or phone number', () => {

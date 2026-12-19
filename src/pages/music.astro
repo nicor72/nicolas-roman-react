@@ -5,7 +5,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import Section from '../components/Section.astro';
 import Card from '../components/Card.astro';
 import { profile } from '../data/profile';
-import { music, awatto, featured, moreVideos, otherProjects, soundcloudPlayer } from '../data/music';
+import { music, awatto, featured, otherProjects, soundcloudPlayer } from '../data/music';
 ---
 <Base title={`${music.title} · ${profile.name}`} description={music.description}>
   <SiteHeader
@@ -25,14 +25,10 @@ import { music, awatto, featured, moreVideos, otherProjects, soundcloudPlayer } 
     <Section title={awatto.name}>
       <p class="muted">{awatto.tagline}</p>
       {awatto.bio.map((p) => <p>{p}</p>)}
-      <ul class="plain work">
-        {awatto.members.map((m) => (
-          <li>{m.name}<span class="muted"> · {m.role}</span></li>
-        ))}
-      </ul>
     </Section>
 
     <Section title="Live videos">
+      <p class="muted">LPA is La Puerta Amarilla, in La Reina, Santiago.</p>
       <div class="clips">
         {featured.map((v) => (
           <Card variant="media" title={v.title} meta={v.length}>
@@ -48,18 +44,8 @@ import { music, awatto, featured, moreVideos, otherProjects, soundcloudPlayer } 
           </Card>
         ))}
       </div>
-    </Section>
-
-    <Section title="More on YouTube">
-      <p class="muted">LPA is La Puerta Amarilla, in La Reina, Santiago.</p>
-      <ul class="plain work">
-        {moreVideos.map((v) => (
-          <li>
-            <a href={`https://www.youtube.com/watch?v=${v.id}`} rel="noopener" target="_blank">{v.title}</a>
-            <span class="muted"> · {v.length}</span>
-          </li>
-        ))}
-      </ul>
+      <p><a href={awatto.youtube} rel="noopener" target="_blank">More on YouTube</a></p>
+      <p>Follow Awatto on <a href={awatto.youtube} rel="noopener" target="_blank">YouTube</a> and <a href={awatto.instagram} rel="noopener" target="_blank">Instagram</a>.</p>
     </Section>
 
     <Section title="Recent shows">
@@ -73,7 +59,7 @@ import { music, awatto, featured, moreVideos, otherProjects, soundcloudPlayer } 
     <Section title="Other projects">
       {otherProjects.map((p) => (
         <Card title={p.name} subtitle={p.role} meta={p.formerly && `Formerly ${p.formerly}`}>
-          <p>{p.text}</p>
+          {p.text && <p>{p.text}</p>}
           {p.player && (
             <iframe
               class="player"
@@ -84,20 +70,13 @@ import { music, awatto, featured, moreVideos, otherProjects, soundcloudPlayer } 
               allow="encrypted-media"
             ></iframe>
           )}
-          {p.tracks && (
-            <ul class="plain work tracks">
-              {p.tracks.map((t) => (
-                <li><a href={t.href} rel="noopener" target="_blank">{t.title}</a></li>
-              ))}
-            </ul>
-          )}
           {p.link && <p><a href={p.link.href} rel="noopener" target="_blank">{p.link.label}</a></p>}
         </Card>
       ))}
     </Section>
 
     <Section>
-      <p>Follow Awatto on <a href={awatto.youtube} rel="noopener" target="_blank">YouTube</a> and <a href={awatto.instagram} rel="noopener" target="_blank">Instagram</a>. <a href="/">Back to my software work</a>.</p>
+      <p><a href="/">Back to my software work</a>.</p>
     </Section>
   </main>
 

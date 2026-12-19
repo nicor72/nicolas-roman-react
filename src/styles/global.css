@@ -109,9 +109,8 @@ h3 { font-size: 1.1rem; margin: 0; }
 .clips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: var(--space-5); }
 .work li + li { margin-top: var(--space-3); }
 .player { display: block; width: 100%; border: 0; border-radius: 10px; margin-top: var(--space-3); }
-.tracks { margin-top: var(--space-3); columns: 2 12rem; }
-.tracks li + li { margin-top: var(--space-1); }
-.player + p, .tracks + p { margin-top: var(--space-3); }
+.player + p { margin-top: var(--space-3); }
+.clips + p { margin-top: var(--space-5); }
 
 @media (max-width: 640px) { .two { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .icon { transition: color .2s ease; } .icon:hover, .icon:focus-visible { transform: none; filter: none; } }
