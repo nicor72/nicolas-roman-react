@@ -6,6 +6,8 @@ lang: es
 tags: [Fooocus, Google Colab, Stable Diffusion, Agentes]
 ---
 
+> **Si no quieres leer:** todo está en [esta skill](https://github.com/nicor72/nicolas-roman-react/tree/master/skills/fooocus-colab). Pásasela a tu agente favorito junto con tu link de Fooocus.
+
 Con una cuenta de Google y unos 15 minutos puedes tener Fooocus generando imágenes en una GPU gratuita de Colab, y después pedirle imágenes a un agente.
 
 [Fooocus](https://github.com/lllyasviel/Fooocus) es una interfaz sencilla para Stable Diffusion XL: escribes un prompt, eliges un estilo y genera. Tu computador no necesita GPU, porque todo corre en Google Colab. La guía tiene tres partes:

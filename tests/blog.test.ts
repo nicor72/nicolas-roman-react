@@ -62,6 +62,7 @@ describe('first post', () => {
   it('renders the guide with its steps and code', () => {
     for (const heading of ['Paso 1', 'Paso 2', 'Paso 3', 'Problemas comunes']) expect(post).toContain(heading);
     expect(post).toContain('gradio.app/guides/getting-started-with-the-python-client');
+    expect(post).toContain('href="https://github.com/nicor72/nicolas-roman-react/tree/master/skills/fooocus-colab"');
     expect(post).not.toContain('pip install websockets');
     expect(post).toContain('<table');
     expect(post).toContain('id="opcional-manejar-colab-desde-claude-code"');
@@ -93,5 +94,17 @@ describe('feed and sitemap', () => {
     const sitemap = read('sitemap-0.xml');
     expect(sitemap).toContain('https://nicolasroman.com/blog/');
     expect(sitemap).toContain('https://nicolasroman.com/blog/fooocus-colab-agente/');
+  });
+});
+
+describe('fooocus skill', () => {
+  const skill = readFileSync(new URL('../skills/fooocus-colab/SKILL.md', import.meta.url), 'utf8');
+
+  it('has Agent Skills frontmatter with a name and description', () => {
+    expect(skill).toMatch(/^---\nname: fooocus-colab\ndescription: .{40,}\n---/);
+  });
+
+  it('ships its script', () => {
+    expect(readFileSync(new URL('../skills/fooocus-colab/scripts/fooocus.py', import.meta.url), 'utf8')).toContain('def generate');
   });
 });
