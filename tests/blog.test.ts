@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 const read = (path: string) => readFileSync(new URL(`../dist/${path}`, import.meta.url), 'utf8');
 const home = read('index.html');
 const index = read('blog/index.html');
-const post = read('blog/fooocus-colab-api/index.html');
+const post = read('blog/fooocus-colab-agente/index.html');
 
 describe('blog navigation', () => {
   it('links the blog from the home page menu', () => {
@@ -22,7 +22,7 @@ describe('blog navigation', () => {
   });
 
   it('links the post from the blog index and back', () => {
-    expect(index).toContain('href="/blog/fooocus-colab-api/"');
+    expect(index).toContain('href="/blog/fooocus-colab-agente/"');
     expect(post).toContain('href="/blog/"');
   });
 });
@@ -43,9 +43,9 @@ describe('first post', () => {
   });
 
   it('has its own title, description, canonical and article type', () => {
-    expect(post).toMatch(/<title>Cómo correr Fooocus gratis en Google Colab y usarlo por API · Nicolás Román Hernández<\/title>/);
+    expect(post).toMatch(/<title>Cómo correr Fooocus gratis en Google Colab y usarlo con un agente · Nicolás Román Hernández<\/title>/);
     expect(post).toMatch(/<meta name="description" content="[^"]{80,160}"/);
-    expect(post).toContain('<link rel="canonical" href="https://nicolasroman.com/blog/fooocus-colab-api/"');
+    expect(post).toContain('<link rel="canonical" href="https://nicolasroman.com/blog/fooocus-colab-agente/"');
     expect(post).toContain('<meta property="og:type" content="article"');
     expect(post.match(/<h1[\s>]/g)).toHaveLength(1);
   });
@@ -61,7 +61,8 @@ describe('first post', () => {
 
   it('renders the guide with its steps and code', () => {
     for (const heading of ['Paso 1', 'Paso 2', 'Paso 3', 'Problemas comunes']) expect(post).toContain(heading);
-    expect(post).toContain('fooocus_api.py');
+    expect(post).toContain('gradio.app/guides/getting-started-with-the-python-client');
+    expect(post).not.toContain('pip install websockets');
     expect(post).toContain('<table');
     expect(post).toContain('id="opcional-manejar-colab-desde-claude-code"');
   });
@@ -80,12 +81,12 @@ describe('feed and sitemap', () => {
   it('lists the post in the RSS feed', () => {
     const rss = read('blog/rss.xml');
     expect(rss).toContain('<rss version="2.0">');
-    expect(rss).toContain('<link>https://nicolasroman.com/blog/fooocus-colab-api/</link>');
+    expect(rss).toContain('<link>https://nicolasroman.com/blog/fooocus-colab-agente/</link>');
   });
 
   it('puts the blog pages in the sitemap', () => {
     const sitemap = read('sitemap-0.xml');
     expect(sitemap).toContain('https://nicolasroman.com/blog/');
-    expect(sitemap).toContain('https://nicolasroman.com/blog/fooocus-colab-api/');
+    expect(sitemap).toContain('https://nicolasroman.com/blog/fooocus-colab-agente/');
   });
 });

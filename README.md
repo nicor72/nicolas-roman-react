@@ -20,7 +20,7 @@ Content lives in `src/data/profile.ts`.
 
 ## Blog
 
-Posts are Markdown files in `src/content/blog/`. The file name is the URL (`fooocus-colab-api.md` → `/blog/fooocus-colab-api/`). Each post starts with:
+Posts are Markdown files in `src/content/blog/`. The file name is the URL (`fooocus-colab-agente.md` → `/blog/fooocus-colab-agente/`). Each post starts with:
 
 ```yaml
 ---
