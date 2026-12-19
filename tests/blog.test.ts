@@ -78,6 +78,11 @@ describe('first post', () => {
 });
 
 describe('feed and sitemap', () => {
+  it('keeps the feed out of the menu but announces it in the head', () => {
+    expect(index.split('</header>')[0].split('<header')[1]).not.toContain('rss.xml');
+    expect(index).toContain('<link rel="alternate" type="application/rss+xml"');
+  });
+
   it('lists the post in the RSS feed', () => {
     const rss = read('blog/rss.xml');
     expect(rss).toContain('<rss version="2.0">');
