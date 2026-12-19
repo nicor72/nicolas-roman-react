@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Section from '../components/Section.astro';
+import Card from '../components/Card.astro';
+import { profile } from '../data/profile';
+import { music, awatto, featured, otherProjects, soundcloudPlayer } from '../data/music';
+---
+<Base title={`${music.title} · ${profile.name}`} description={music.description}>
+  <SiteHeader back />
+
+  <main>
+    <Section>
+      <h1>{music.title}<span class="accent">.</span></h1>
+      <p class="lead">{music.intro}</p>
+    </Section>
+
+    <Section title={awatto.name}>
+      <p class="muted">{awatto.tagline}</p>
+      {awatto.bio.map((p) => <p>{p}</p>)}
+    </Section>
+
+    <Section title="Live videos">
+      <div class="clips">
+        {featured.map((v) => (
+          <Card variant="media" title={v.title} meta={v.length}>
+            <iframe
+              slot="media"
+              src={`https://www.youtube-nocookie.com/embed/${v.id}`}
+              title={v.title}
+              loading="lazy"
+              allow="encrypted-media; picture-in-picture; fullscreen"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </Card>
+        ))}
+      </div>
+      <p>Follow Awatto on <a href={awatto.youtube} rel="noopener" target="_blank">YouTube</a> and <a href={awatto.instagram} rel="noopener" target="_blank">Instagram</a>.</p>
+    </Section>
+
+    <Section title="Recent shows">
+      <div class="posters">
+        {awatto.shows.map((s) => (
+          <figure class="poster">
+            <img src={s.poster.src} width={s.poster.width} height={s.poster.height} alt={s.poster.alt} loading="lazy" decoding="async" />
+            <figcaption><strong>{s.venue}</strong><br /><span class="muted">{s.date} · {s.place}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </Section>
+
+    <Section title="Other projects">
+      {otherProjects.map((p) => (
+        <Card title={p.name} subtitle={p.role} meta={p.formerly && `Formerly ${p.formerly}`}>
+          {p.text && <p>{p.text}</p>}
+          {p.player && (
+            <iframe
+              class="player"
+              src={soundcloudPlayer(p.player)}
+              title={`${p.name} on SoundCloud`}
+              height="166"
+              loading="lazy"
+              allow="encrypted-media"
+            ></iframe>
+          )}
+          {p.link && <p><a href={p.link.href} rel="noopener" target="_blank">{p.link.label}</a></p>}
+        </Card>
+      ))}
+    </Section>
+
+    <Section>
+      <p><a href="/">Back to my software work</a>.</p>
+    </Section>
+  </main>
+
+  <SiteFooter />
+</Base>
