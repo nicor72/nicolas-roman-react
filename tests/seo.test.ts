@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
@@ -70,6 +70,88 @@ describe('sound engineer page', () => {
   });
 });
 
+describe('music page', () => {
+  const music = readFileSync(new URL('../dist/music/index.html', import.meta.url), 'utf8');
+
+  it('is linked from its own section at the end of the home page, after Contact', () => {
+    const contact = html.indexOf('id="contact"');
+    const section = html.indexOf('id="music"');
+    expect(contact).toBeGreaterThan(-1);
+    expect(section).toBeGreaterThan(contact);
+    expect(html.indexOf('href="/music/"')).toBeGreaterThan(section);
+  });
+
+  it('has its own title, description and canonical', () => {
+    expect(music).toMatch(/<title>Music · Nicolás Román Hernández<\/title>/);
+    expect(music).toMatch(/<meta name="description" content="[^"]{80,160}"/);
+    expect(music).toContain('<link rel="canonical" href="https://nicolasroman.com/music/"');
+  });
+
+  it('embeds four Awatto videos without tracking cookies and no longer lists the rest', () => {
+    const embeds = music.match(/youtube-nocookie\.com\/embed\/[\w-]+/g) ?? [];
+    expect(embeds).toHaveLength(4);
+    expect(embeds[0]).toContain('YBc512WhK0c');
+    expect(music).not.toContain('-T0mrAKDMEQ');
+    expect(music).not.toContain('LPA is La Puerta Amarilla');
+    expect(music).not.toMatch(/youtube\.com\/watch\?v=/);
+    expect(music).not.toContain('www.youtube.com/embed/');
+    expect(music).not.toContain('More on YouTube');
+    expect(music).toMatch(/Follow Awatto on <a[^>]*>YouTube<\/a> and <a[^>]*>Instagram<\/a>/);
+  });
+
+  it('has only the Home link in its top bar', () => {
+    const header = music.slice(music.indexOf('<header'), music.indexOf('</header>'));
+    expect(header).toContain('href="/"');
+    expect(header).not.toContain('youtube.com');
+    expect(header).not.toContain('instagram.com');
+  });
+
+  it('shows five show posters, newest first, each with alt text and no ticket price', () => {
+    const imgs = [...music.matchAll(/<img src="\/music\/([\w-]+)\.webp"[^>]*alt="([^"]+)"/g)];
+    expect(imgs.map((m) => m[1])).toEqual([
+      '2026-12-11-la-puerta-amarilla',
+      '2026-09-buenos-aires-tour',
+      '2026-08-06-sesiones-clandestinas',
+      '2026-06-26-la-puerta-amarilla',
+      '2025-12-17-la-puerta-amarilla',
+    ]);
+    for (const [, , alt] of imgs) {
+      expect(alt.length).toBeGreaterThan(20);
+      expect(alt).not.toMatch(/\$|passline/i);
+    }
+    for (const [, name] of imgs) {
+      expect(existsSync(new URL(`../dist/music/${name}.webp`, import.meta.url))).toBe(true);
+    }
+  });
+
+  it('leaves out the line-up', () => {
+    expect(music).not.toContain('Guitar and backing vocals');
+  });
+
+  it('links the band on YouTube and Instagram', () => {
+    expect(music).toContain('href="https://www.youtube.com/@AwattoBanda"');
+    expect(music).toContain('href="https://www.instagram.com/awattobanda/"');
+  });
+
+  it('shows Dugongo above the solo project, each with its SoundCloud, and no track list', () => {
+    const others = music.indexOf('Other projects');
+    const dugongo = music.indexOf('Dugongo', others);
+    const solo = music.indexOf('La última fiesta de los romanos', others);
+    expect(dugongo).toBeGreaterThan(others);
+    expect(solo).toBeGreaterThan(dugongo);
+    expect(music).toContain('Romans Last Party');
+    expect(music).not.toContain('The Maleta');
+    const players = music.match(/src="https:\/\/w\.soundcloud\.com\/player\/\?url=[^"]+"/g) ?? [];
+    expect(players).toHaveLength(2);
+    expect(music).not.toMatch(/href="https:\/\/soundcloud\.com\/nicolas-roman-h\/[\w-]+"/);
+    expect(music.match(/More on SoundCloud/g) ?? []).toHaveLength(2);
+  });
+
+  it('shows no email address or phone number', () => {
+    expect(music).not.toMatch(/mailto:|tel:|@gmail\.com/);
+  });
+});
+
 describe('profile links', () => {
   it('shows the GitLab, GitHub and LinkedIn icons with accessible names', () => {
     for (const label of ['LinkedIn', 'GitHub', 'GitLab']) {
@@ -94,7 +176,7 @@ describe('spacing scale', () => {
 
 describe('navigation and guides', () => {
   const page = (path: string) => readFileSync(new URL(`../dist/${path}index.html`, import.meta.url), 'utf8');
-  const pages = ['', 'sound-engineer/', 'styleguide/spacing/', 'styleguide/components/'];
+  const pages = ['', 'sound-engineer/', 'music/', 'styleguide/spacing/', 'styleguide/components/'];
 
   it('links both guides at the bottom of every page', () => {
     for (const p of pages) {
@@ -112,9 +194,10 @@ describe('navigation and guides', () => {
   });
 
   it('keeps the guides out of search results and the sitemap', () => {
-    for (const p of pages.slice(2)) expect(page(p)).toContain('<meta name="robots" content="noindex"');
+    for (const p of pages.slice(3)) expect(page(p)).toContain('<meta name="robots" content="noindex"');
     const sitemap = readFileSync(new URL('../dist/sitemap-0.xml', import.meta.url), 'utf8');
     expect(sitemap).toContain('https://nicolasroman.com/sound-engineer/');
+    expect(sitemap).toContain('https://nicolasroman.com/music/');
     expect(sitemap).not.toContain('styleguide');
   });
 });

@@ -49,7 +49,7 @@ footer.wrap { padding-block: var(--space-8) var(--space-7); font-size: .9rem; }
 .back:hover { text-decoration: underline; }
 
 /* Hero */
-.hero { position: relative; overflow: hidden; padding-block: var(--space-8); min-height: 80vh; display: flex; align-items: center; }
+.hero { position: relative; overflow: hidden; padding-block: var(--space-8); }
 .hero .wrap { position: relative; width: 100%; }
 .hero + section { padding-top: 0; }
 main > section:first-child:not(.hero) { padding-top: var(--space-6); }
@@ -108,6 +108,14 @@ h3 { font-size: 1.1rem; margin: 0; }
 .home { color: var(--text); text-decoration: none; }
 .clips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: var(--space-5); }
 .work li + li { margin-top: var(--space-3); }
+.player { display: block; width: 100%; border: 0; border-radius: 10px; margin-top: var(--space-3); }
+.player + p { margin-top: var(--space-3); }
+.clips + p { margin-top: var(--space-5); }
+p + .clips { margin-top: var(--space-4); }
+.posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); gap: var(--space-5); align-items: start; }
+.poster { margin: 0; }
+.poster img { display: block; width: 100%; height: auto; border-radius: 10px; background: var(--surface); }
+.poster figcaption { margin-top: var(--space-2); font-size: .95rem; }
 
 @media (max-width: 640px) { .two { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .icon { transition: color .2s ease; } .icon:hover, .icon:focus-visible { transform: none; filter: none; } }
