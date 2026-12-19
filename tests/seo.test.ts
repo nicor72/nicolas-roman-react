@@ -95,6 +95,13 @@ describe('music page', () => {
     expect(music).toContain('More on YouTube');
   });
 
+  it('has only the Home link in its top bar', () => {
+    const header = music.slice(music.indexOf('<header'), music.indexOf('</header>'));
+    expect(header).toContain('href="/"');
+    expect(header).not.toContain('youtube.com');
+    expect(header).not.toContain('instagram.com');
+  });
+
   it('leaves out the line-up', () => {
     expect(music).not.toContain('Guitar and backing vocals');
   });

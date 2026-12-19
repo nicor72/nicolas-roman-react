@@ -8,13 +8,7 @@ import { profile } from '../data/profile';
 import { music, awatto, featured, otherProjects, soundcloudPlayer } from '../data/music';
 ---
 <Base title={`${music.title} · ${profile.name}`} description={music.description}>
-  <SiteHeader
-    back
-    nav={[
-      { label: 'YouTube', href: awatto.youtube, external: true },
-      { label: 'Instagram', href: awatto.instagram, external: true },
-    ]}
-  />
+  <SiteHeader back />
 
   <main>
     <Section>
