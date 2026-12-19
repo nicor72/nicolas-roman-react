@@ -1,0 +1,45 @@
+---
+/** The blog index, in the language of the address: /blog/ or /es/blog/. */
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Section from '../components/Section.astro';
+import TagList from '../components/TagList.astro';
+import { profile } from '../data/profile';
+import { postsListedIn, postPath } from '../data/blog';
+import { t, langOf, locales, formatDate } from '../i18n';
+
+const lang = langOf(Astro.currentLocale);
+const blog = t(lang).blog;
+const posts = await postsListedIn(lang);
+---
+<Base title={`${blog.title} · ${profile.name}`} description={blog.description} ogType="website">
+  <SiteHeader back />
+
+  <main>
+    <Section>
+      <h1>{blog.title}<span class="accent">.</span></h1>
+      <p class="lead">{blog.intro}</p>
+    </Section>
+
+    <Section title={blog.postsTitle}>
+      <ul class="plain posts">
+        {posts.map((post) => (
+          <li>
+            <article lang={post.data.lang}>
+              <h3><a href={postPath(post)} hreflang={post.data.lang === lang ? undefined : post.data.lang}>{post.data.title}</a></h3>
+              <p class="muted meta">
+                <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date, post.data.lang)}</time>
+                {post.data.lang !== lang && <span> · {locales[post.data.lang].name}</span>}
+              </p>
+              <p>{post.data.description}</p>
+              {post.data.tags.length > 0 && <TagList items={post.data.tags} />}
+            </article>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  </main>
+
+  <SiteFooter />
+</Base>

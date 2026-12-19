@@ -1,0 +1,84 @@
+---
+/** The music page, in the language of the address: /music/ or /es/music/. */
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Section from '../components/Section.astro';
+import Card from '../components/Card.astro';
+import { profile } from '../data/profile';
+import { awatto, featured, otherProjects, soundcloudPlayer } from '../data/music';
+import { t, langOf, localePath, dayDate } from '../i18n';
+
+const lang = langOf(Astro.currentLocale);
+const music = t(lang).music;
+---
+<Base title={`${music.title} · ${profile.name}`} description={music.description}>
+  <SiteHeader back />
+
+  <main>
+    <Section>
+      <h1>{music.title}<span class="accent">.</span></h1>
+      <p class="lead">{music.intro}</p>
+    </Section>
+
+    <Section title={awatto.name}>
+      <p class="muted">{music.awatto.tagline}</p>
+      {music.awatto.bio.map((p) => <p>{p}</p>)}
+    </Section>
+
+    <Section title={music.videosTitle}>
+      <div class="clips">
+        {featured.map((v) => (
+          <Card variant="media" title={v.title} meta={v.length}>
+            <iframe
+              slot="media"
+              src={`https://www.youtube-nocookie.com/embed/${v.id}`}
+              title={v.title}
+              loading="lazy"
+              allow="encrypted-media; picture-in-picture; fullscreen"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </Card>
+        ))}
+      </div>
+      <p>{music.follow.before}<a href={awatto.youtube} rel="noopener" target="_blank">YouTube</a>{music.follow.and}<a href={awatto.instagram} rel="noopener" target="_blank">Instagram</a>{music.follow.after}</p>
+    </Section>
+
+    <Section title={music.showsTitle}>
+      <div class="posters">
+        {awatto.shows.map((s) => (
+          <figure class="poster">
+            <img src={s.poster.src} width={s.poster.width} height={s.poster.height} alt={music.shows[s.key].alt} loading="lazy" decoding="async" />
+            <figcaption><strong>{music.shows[s.key].venue}</strong><br /><span class="muted">{dayDate(s.date, lang, s.end)} · {music.shows[s.key].place}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </Section>
+
+    <Section title={music.otherTitle}>
+      {otherProjects.map((p) => (
+        <Card title={p.name} subtitle={music.projects[p.key].role} meta={p.formerly && `${music.formerly} ${p.formerly}`}>
+          {music.projects[p.key].text && <p>{music.projects[p.key].text}</p>}
+          {p.player && (
+            <iframe
+              class="player"
+              src={soundcloudPlayer(p.player)}
+              title={`${p.name} ${music.onSoundcloud}`}
+              height="166"
+              loading="lazy"
+              allow="encrypted-media"
+            ></iframe>
+          )}
+          {p.link && <p><a href={p.link} rel="noopener" target="_blank">{music.moreOnSoundcloud}</a></p>}
+        </Card>
+      ))}
+    </Section>
+
+    <Section>
+      <p><a href={localePath(lang, '/')}>{music.backToSoftware}</a>.</p>
+    </Section>
+  </main>
+
+  <SiteFooter />
+</Base>

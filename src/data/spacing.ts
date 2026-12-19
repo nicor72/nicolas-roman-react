@@ -26,6 +26,8 @@ export const elements: { area: string; items: { name: string; px: string; token:
       { name: 'Above and below the header', px: '24', token: '--space-5' },
       { name: 'Side margin', px: '24', token: '--space-5' },
       { name: 'Between menu links', px: '16', token: '--space-4' },
+      { name: 'Menu to the EN / ES switch', px: '24', token: '--space-5' },
+      { name: 'Between EN, / and ES', px: '4', token: '--space-1' },
     ],
   },
   {

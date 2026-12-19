@@ -1,10 +1,14 @@
 ---
 /**
  * The top bar. On the home page it shows the name; on inner pages (back) it shows a Home link first.
+ * The EN / ES switch always sits at the right end.
  * <SiteHeader nav={[{ label: 'Stack', href: '#stack' }]} />
  * <SiteHeader back nav={[{ label: 'Vimeo', href: 'https://vimeo.com/nicor72', external: true }]} />
+ * <SiteHeader back alternates={{ en: '/blog/a/', es: '/es/blog/b/' }} />
  */
+import LangSwitch from './LangSwitch.astro';
 import { profile } from '../data/profile';
+import { t, langOf, localePath, type Lang } from '../i18n';
 interface NavItem {
   label: string;
   href: string;
@@ -13,20 +17,27 @@ interface NavItem {
 interface Props {
   nav?: NavItem[];
   back?: boolean;
+  /** The page in each language, for the switch. Defaults to the same page with and without /es/. */
+  alternates?: Partial<Record<Lang, string>>;
 }
-const { nav = [], back = false } = Astro.props;
+const { nav = [], back = false, alternates } = Astro.props;
+const lang = langOf(Astro.currentLocale);
+const text = t(lang).header;
 ---
 <header class="wrap top">
   {back ? (
-    <a class="back" href="/"><span aria-hidden="true">←</span> Home</a>
+    <a class="back" href={localePath(lang, '/')}><span aria-hidden="true">←</span> {text.home}</a>
   ) : (
     <span class="brand">{profile.name}</span>
   )}
-  {nav.length > 0 && (
-    <nav aria-label="Sections">
-      {nav.map((n) => (
-        <a href={n.href} {...(n.external ? { rel: 'me noopener', target: '_blank' } : {})}>{n.label}</a>
-      ))}
-    </nav>
-  )}
+  <div class="top-end">
+    {nav.length > 0 && (
+      <nav aria-label={text.sections}>
+        {nav.map((n) => (
+          <a href={n.href} {...(n.external ? { rel: 'me noopener', target: '_blank' } : {})}>{n.label}</a>
+        ))}
+      </nav>
+    )}
+    <LangSwitch alternates={alternates} />
+  </div>
 </header>

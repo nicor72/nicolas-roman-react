@@ -1,14 +1,19 @@
 ---
 /**
  * The bottom of every page: copyright and the links to the two guides.
+ * The guides are only in English, so the Spanish footer marks those links as English.
  * <SiteFooter />
  */
 import { profile } from '../data/profile';
+import { t, langOf } from '../i18n';
+const lang = langOf(Astro.currentLocale);
+const text = t(lang).footer;
+const hreflang = lang === 'en' ? undefined : 'en';
 ---
 <footer class="wrap muted footer">
   <span>© {new Date().getFullYear()} {profile.name}</span>
-  <nav aria-label="Guides">
-    <a href="/styleguide/spacing/">Spacing guide</a>
-    <a href="/styleguide/components/">Components</a>
+  <nav aria-label={text.guides}>
+    <a href="/styleguide/spacing/" hreflang={hreflang}>{text.spacing}</a>
+    <a href="/styleguide/components/" hreflang={hreflang}>{text.components}</a>
   </nav>
 </footer>

@@ -1,58 +1,31 @@
 // Music outside work. Awatto facts come from the band's 2026 press kit; videos are as listed on youtube.com/@AwattoBanda (titles kept as published).
+// Texts that change with the language (bio, places, poster descriptions) are in src/i18n/, under music.
+import type { Dict } from '../i18n/en';
+
 export interface Video {
   id: string;
   title: string;
   length: string;
 }
 
-export const music = {
-  title: 'Music',
-  description:
-    'In my free time I play guitar: Awatto, Dugongo and my solo project, La última fiesta de los romanos. Live videos, songs and recent shows.',
-  intro:
-    'In my free time I play guitar. I play in a few bands and have a solo project, La última fiesta de los romanos. The most active band right now is Awatto.',
-};
+export interface Show {
+  key: keyof Dict['music']['shows'];
+  /** "YYYY-MM-DD"; end is the last day of a run of dates in the same month. */
+  date: string;
+  end?: string;
+  poster: { src: string; width: number; height: number };
+}
 
 export const awatto = {
   name: 'Awatto',
-  tagline: 'Independent rock from Santiago de Chile',
-  bio: [
-    'Awatto started in 2023 as a power trio and has played as a four-piece since 2025. The band comes from independence, collective work and a punk spirit, and puts out its songs DIY: playing live, producing its own music and filming it.',
-    'In September 2026 the band travelled to Buenos Aires to record live sessions at Estudio ION and Estudios Unísono, produced by Nicolás Parker Pucci, and played Mitos Argentinos in San Telmo.',
-  ],
   // Newest first. Posters come from Nicolás (Dec 2026); images are resized copies in public/music/.
   shows: [
-    {
-      date: 'Dec 11, 2026',
-      venue: 'Bar La Puerta Amarilla',
-      place: 'La Reina, Santiago, with Algarabía',
-      poster: { src: '/music/2026-12-11-la-puerta-amarilla.webp', width: 640, height: 906, alt: 'Poster for Awatto and Algarabía at Bar La Puerta Amarilla on December 11: a rhino and a hippo among mushrooms on hot pink.' },
-    },
-    {
-      date: 'Sep 17–20, 2026',
-      venue: 'Buenos Aires Tour',
-      place: 'Live sessions and Mitos Argentinos, San Telmo',
-      poster: { src: '/music/2026-09-buenos-aires-tour.webp', width: 640, height: 960, alt: 'Poster for the Awatto Buenos Aires Tour, September 17 to 20, 2026: the four members under neon lights above the Obelisco at night.' },
-    },
-    {
-      date: 'Aug 6, 2026',
-      venue: 'Sesiones Clandestinas',
-      place: 'Cocina Clandestina, Santiago, with Group Therapy',
-      poster: { src: '/music/2026-08-06-sesiones-clandestinas.webp', width: 640, height: 853, alt: 'Poster for Sesiones Clandestinas at Cocina Clandestina on August 6, with Awatto and Group Therapy as guest artists.' },
-    },
-    {
-      date: 'Jun 26, 2026',
-      venue: 'La Puerta Amarilla',
-      place: 'La Reina, Santiago',
-      poster: { src: '/music/2026-06-26-la-puerta-amarilla.webp', width: 640, height: 640, alt: 'Poster for Awatto at La Puerta Amarilla on Friday, June 26: a white blueprint of an airliner on red.' },
-    },
-    {
-      date: 'Dec 17, 2025',
-      venue: 'Bar La Puerta Amarilla',
-      place: 'La Reina, Santiago',
-      poster: { src: '/music/2025-12-17-la-puerta-amarilla.webp', width: 640, height: 960, alt: 'Poster for Awatto at Bar La Puerta Amarilla on Wednesday, December 17: a green-skinned woman with wild black hair on psychedelic swirls.' },
-    },
-  ],
+    { key: 'lpa-2026-12', date: '2026-12-11', poster: { src: '/music/2026-12-11-la-puerta-amarilla.webp', width: 640, height: 906 } },
+    { key: 'buenos-aires-2026-09', date: '2026-09-17', end: '2026-09-20', poster: { src: '/music/2026-09-buenos-aires-tour.webp', width: 640, height: 960 } },
+    { key: 'sesiones-clandestinas-2026-08', date: '2026-08-06', poster: { src: '/music/2026-08-06-sesiones-clandestinas.webp', width: 640, height: 853 } },
+    { key: 'lpa-2026-06', date: '2026-06-26', poster: { src: '/music/2026-06-26-la-puerta-amarilla.webp', width: 640, height: 640 } },
+    { key: 'lpa-2025-12', date: '2025-12-17', poster: { src: '/music/2025-12-17-la-puerta-amarilla.webp', width: 640, height: 960 } },
+  ] as Show[],
   youtube: 'https://www.youtube.com/@AwattoBanda',
   instagram: 'https://www.instagram.com/awattobanda/',
 };
@@ -66,31 +39,23 @@ export const featured: Video[] = [
 
 // Other projects. SoundCloud facts are as listed on soundcloud.com/nicolas-roman-h and soundcloud.com/dugongo_project (titles kept as published).
 export interface Project {
+  key: keyof Dict['music']['projects'];
   name: string;
   formerly?: string;
-  role: string;
-  text?: string;
   player?: string;
-  link?: { label: string; href: string };
+  link?: string;
 }
 
 const niko = 'https://soundcloud.com/nicolas-roman-h';
 
 export const otherProjects: Project[] = [
   {
+    key: 'dugongo',
     name: 'Dugongo',
-    role: 'Guitar',
-    text: 'Alternative rock from Santiago, Chile. Our album Submarine came out in 2018.',
     player: 'https://soundcloud.com/dugongo_project/sets/submarine',
-    link: { label: 'More on SoundCloud', href: 'https://soundcloud.com/dugongo_project' },
+    link: 'https://soundcloud.com/dugongo_project',
   },
-  {
-    name: 'La última fiesta de los romanos',
-    formerly: 'Romans Last Party',
-    role: 'Solo project',
-    player: niko,
-    link: { label: 'More on SoundCloud', href: niko },
-  },
+  { key: 'solo', name: 'La última fiesta de los romanos', formerly: 'Romans Last Party', player: niko, link: niko },
 ];
 
 export const soundcloudPlayer = (url: string) =>

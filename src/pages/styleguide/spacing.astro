@@ -4,10 +4,13 @@ import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import Section from '../../components/Section.astro';
 import { profile } from '../../data/profile';
+
+// The guides are only in English, so the EN / ES switch is hidden here.
+const only = { en: Astro.url.pathname };
 import { scale, rules, elements } from '../../data/spacing';
 ---
-<Base title={`Spacing guide · ${profile.name}`} description="The spacing scale of nicolasroman.com: eight steps from 4 to 64px, the rules for using them and the value of every element." noindex>
-  <SiteHeader back nav={[{ label: 'Components', href: '/styleguide/components/' }]} />
+<Base title={`Spacing guide · ${profile.name}`} description="The spacing scale of nicolasroman.com: eight steps from 4 to 64px, the rules for using them and the value of every element." noindex alternates={only}>
+  <SiteHeader back alternates={only} nav={[{ label: 'Components', href: '/styleguide/components/' }]} />
   <main>
     <Section>
       <h1>Spacing guide<span class="accent">.</span></h1>

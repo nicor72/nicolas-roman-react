@@ -3,6 +3,7 @@ title: Cómo correr Fooocus gratis en Google Colab y usarlo con un agente
 description: Levanta Fooocus en una GPU gratuita de Google Colab, pásale el link a tu agente y pídele las imágenes que quieras, sin instalar nada.
 date: 2026-12-19
 lang: es
+key: fooocus-colab
 tags: [Fooocus, Google Colab, Stable Diffusion, Agentes]
 ---
 

@@ -4,3 +4,9 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# The Spanish Fooocus guide moved under /es/ when the site got its English and Spanish versions.
+[[redirects]]
+  from = "/blog/fooocus-colab-agente/"
+  to = "/es/blog/fooocus-colab-agente/"
+  status = 301

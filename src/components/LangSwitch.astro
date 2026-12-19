@@ -1,0 +1,29 @@
+---
+/**
+ * EN / ES at the right of the top bar. The current language is plain text; the other one links to
+ * the same page in that language, in the same tab. Hidden when the page has only one language.
+ * <LangSwitch />
+ * <LangSwitch alternates={{ en: '/blog/fooocus-colab-agent/', es: '/es/blog/fooocus-colab-agente/' }} />
+ */
+import { t, langOf, languages, locales, samePageIn, type Lang } from '../i18n';
+interface Props {
+  alternates?: Partial<Record<Lang, string>>;
+}
+const lang = langOf(Astro.currentLocale);
+const { alternates = samePageIn(Astro.url.pathname) } = Astro.props;
+const shown = languages.filter((l) => alternates[l]);
+---
+{shown.length > 1 && (
+  <nav class="lang" aria-label={t(lang).header.language}>
+    {shown.map((l, i) => (
+      <>
+        {i > 0 && <span class="muted" aria-hidden="true">/</span>}
+        {l === lang ? (
+          <span class="current" aria-current="true" title={locales[l].name}>{locales[l].short}</span>
+        ) : (
+          <a href={alternates[l]} hreflang={locales[l].html} lang={locales[l].html} aria-label={locales[l].name} title={locales[l].name}>{locales[l].short}</a>
+        )}
+      </>
+    ))}
+  </nav>
+)}

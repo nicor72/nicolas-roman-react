@@ -1,0 +1,83 @@
+---
+/** The home page, in the language of the address: / or /es/. */
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Section from '../components/Section.astro';
+import Card from '../components/Card.astro';
+import IconLink from '../components/IconLink.astro';
+import TagList from '../components/TagList.astro';
+import { profile, roles } from '../data/profile';
+import { t, langOf, localePath, monthYear } from '../i18n';
+
+const lang = langOf(Astro.currentLocale);
+const text = t(lang);
+const home = text.home;
+const path = (p: string) => localePath(lang, p);
+---
+<Base>
+  <SiteHeader
+    nav={[
+      { label: home.nav.experience, href: '#experience' },
+      { label: home.nav.stack, href: '#stack' },
+      { label: home.nav.contact, href: '#contact' },
+      { label: home.nav.blog, href: path('/blog/') },
+    ]}
+  />
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <h1>{text.site.title}<span class="accent">.</span></h1>
+        <p class="focus">{home.location}</p>
+        <p class="lead">{home.summary}</p>
+        <ul class="links">
+          {profile.links.map((l) => <li><IconLink label={l.label} icon={l.icon} href={l.href} /></li>)}
+        </ul>
+      </div>
+    </section>
+
+    <Section id="experience" title={home.experience}>
+      {roles.map((r) => (
+        <Card title={r.company} subtitle={home.roles[r.key].title} meta={`${monthYear(r.start, lang)} – ${monthYear(r.end, lang)}`}>
+          <ul>{home.roles[r.key].points.map((p) => <li>{p}</li>)}</ul>
+        </Card>
+      ))}
+      <p class="muted">{home.before.text} <a href={path('/sound-engineer/')}>{home.before.link}</a>.</p>
+    </Section>
+
+    <Section id="stack" title={home.stackTitle}>
+      <dl class="stack">
+        {home.stack.map(({ group, items }) => (
+          <div>
+            <dt>{group}</dt>
+            <dd><TagList items={items} /></dd>
+          </div>
+        ))}
+      </dl>
+    </Section>
+
+    <Section id="education" class="two">
+      <div>
+        <h2>{home.educationTitle}</h2>
+        <ul class="plain">
+          {home.education.map((e) => <li><strong>{e.degree}</strong><br /><span class="muted">{e.school} · {e.years}</span></li>)}
+        </ul>
+      </div>
+      <div>
+        <h2>{home.languagesTitle}</h2>
+        <ul class="plain">{home.languages.map((l) => <li>{l}</li>)}</ul>
+      </div>
+    </Section>
+
+    <Section id="contact" title={home.contactTitle}>
+      <p>{home.contact.before}<a href={profile.links[0].href} rel="me noopener" target="_blank">LinkedIn</a>{home.contact.after}</p>
+    </Section>
+
+    <Section id="music" title={home.musicTitle}>
+      <p>{home.hobby.text} <a href={path('/music/')}>{home.hobby.link}</a>.</p>
+    </Section>
+  </main>
+
+  <SiteFooter />
+</Base>
