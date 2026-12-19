@@ -11,7 +11,7 @@ Con una cuenta de Google y unos 15 minutos puedes tener Fooocus generando imáge
 [Fooocus](https://github.com/lllyasviel/Fooocus) es una interfaz sencilla para Stable Diffusion XL: escribes un prompt, eliges un estilo y genera. Tu computador no necesita GPU, porque todo corre en Google Colab. La guía tiene tres partes:
 
 1. Levantar Fooocus en Colab a mano (lo principal).
-2. Usarlo por API desde Python, para ti o para cualquier agente.
+2. Pedirle imágenes desde un agente, que maneja la API por ti (y el script que usa, por si quieres correrlo tú).
 3. Opcional: manejar Colab desde Claude Code con su servidor MCP, para quien quiera ir más allá.
 
 ## Paso 1: abrir el cuaderno y poner la celda que funciona hoy
@@ -78,9 +78,11 @@ En la celda principal, justo antes de la última línea (la que arranca Fooocus)
 
 Desde ahí, cada imagen queda también en la carpeta **fooocus_outputs** de tu Drive, ordenada por día.
 
-## Paso 3: usar Fooocus por API
+## Paso 3: pedirle imágenes desde un agente
 
-Fooocus no trae una API REST oficial, pero su link de Gradio sí se puede usar desde código. El script de abajo genera imágenes desde la terminal, y cualquier agente que pueda ejecutar Python lo puede usar igual.
+Lo más simple es pegarle el link de Gradio a tu agente y pedirle lo que quieres, por ejemplo "genera 2 imágenes de X en este Fooocus". Fooocus no trae una API REST oficial, así que el agente escribe y corre por su cuenta un pequeño script en Python que habla con el link. Tú no instalas nada.
+
+Si quieres entender qué hace el agente por dentro, o generar desde tu propia terminal, abajo está ese script.
 
 ### Cómo funciona por dentro
 
@@ -93,7 +95,7 @@ Los números de cada paso y de cada control pueden cambiar entre versiones de Fo
 
 ### El script
 
-Guárdalo como `fooocus_api.py`. Usa el paquete `websockets`, porque Fooocus recibe los pedidos por un websocket; si no lo tienes, instálalo con `pip install websockets`.
+Guárdalo como `fooocus_api.py`. Si lo corres tú, necesitas el paquete `websockets` (`pip install websockets`), porque Fooocus recibe los pedidos por un websocket.
 
 ```python
 #!/usr/bin/env python3
@@ -254,9 +256,9 @@ Con el modo Speed, una imagen de 1024×1024 tarda alrededor de un minuto en una 
 
 Quien más use el mismo link comparte la cola: si hay otra generación en curso, la tuya espera su turno.
 
-### Para un agente
+### Funciones avanzadas
 
-A un agente le basta con el script, el link y una instrucción como "genera 2 imágenes de X con fooocus_api.py y muéstrame los archivos". Para funciones más avanzadas, como Image Prompt (usar una imagen de referencia) o Inpaint (repintar una zona con una máscara), el agente puede leer `/config`, buscar esos controles por su etiqueta (por ejemplo "Input Image") y agregarlos a los valores de "set task" del mismo modo.
+Para cosas como Image Prompt (usar una imagen de referencia) o Inpaint (repintar una zona con una máscara), el agente puede leer `/config`, buscar esos controles por su etiqueta (por ejemplo "Input Image") y agregarlos a los valores de "set task" del mismo modo.
 
 ## Opcional: manejar Colab desde Claude Code
 
