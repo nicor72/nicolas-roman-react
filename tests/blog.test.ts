@@ -1,0 +1,91 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+const read = (path: string) => readFileSync(new URL(`../dist/${path}`, import.meta.url), 'utf8');
+const home = read('index.html');
+const index = read('blog/index.html');
+const post = read('blog/fooocus-colab-api/index.html');
+
+describe('blog navigation', () => {
+  it('links the blog from the home page menu', () => {
+    const header = home.split('</header>')[0];
+    expect(header).toContain('href="/blog/"');
+  });
+
+  it('shows a Home link at the top and the guides at the bottom of the blog pages', () => {
+    for (const page of [index, post]) {
+      expect(page.split('</header>')[0]).toMatch(/<a class="back"[^>]*href="\/"/);
+      const footer = page.split('<footer')[1] ?? '';
+      expect(footer).toContain('href="/styleguide/spacing/"');
+      expect(footer).toContain('href="/styleguide/components/"');
+    }
+  });
+
+  it('links the post from the blog index and back', () => {
+    expect(index).toContain('href="/blog/fooocus-colab-api/"');
+    expect(post).toContain('href="/blog/"');
+  });
+});
+
+describe('blog index', () => {
+  it('has its own title, description and canonical', () => {
+    expect(index).toMatch(/<title>Blog · Nicolás Román Hernández<\/title>/);
+    expect(index).toMatch(/<meta name="description" content="[^"]{80,160}"/);
+    expect(index).toContain('<link rel="canonical" href="https://nicolasroman.com/blog/"');
+    expect(index.match(/<h1[\s>]/g)).toHaveLength(1);
+  });
+});
+
+describe('first post', () => {
+  it('is marked as Spanish', () => {
+    expect(post).toMatch(/<html lang="es"/);
+    expect(post).toContain('content="es_CL"');
+  });
+
+  it('has its own title, description, canonical and article type', () => {
+    expect(post).toMatch(/<title>Cómo correr Fooocus gratis en Google Colab y usarlo por API · Nicolás Román Hernández<\/title>/);
+    expect(post).toMatch(/<meta name="description" content="[^"]{80,160}"/);
+    expect(post).toContain('<link rel="canonical" href="https://nicolasroman.com/blog/fooocus-colab-api/"');
+    expect(post).toContain('<meta property="og:type" content="article"');
+    expect(post.match(/<h1[\s>]/g)).toHaveLength(1);
+  });
+
+  it('ships BlogPosting structured data with its date and author', () => {
+    const blocks = [...post.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
+    const article = blocks.find((b) => b['@type'] === 'BlogPosting');
+    expect(article).toBeDefined();
+    expect(article.inLanguage).toBe('es');
+    expect(article.datePublished).toBe('2026-12-19');
+    expect(article.author.name).toBe('Nicolás Román Hernández');
+  });
+
+  it('renders the guide with its steps and code', () => {
+    for (const heading of ['Paso 1', 'Paso 2', 'Paso 3', 'Problemas comunes']) expect(post).toContain(heading);
+    expect(post).toContain('fooocus_api.py');
+    expect(post).toContain('<table');
+    expect(post).toContain('id="opcional-manejar-colab-desde-claude-code"');
+  });
+
+  it('ships no JavaScript other than structured data', () => {
+    const scripts = post.match(/<script(?![^>]*application\/ld\+json)[^>]*>/g) ?? [];
+    expect(scripts).toHaveLength(0);
+  });
+
+  it('shows no email address or phone number', () => {
+    expect(post).not.toMatch(/mailto:|tel:|@gmail\.com/);
+  });
+});
+
+describe('feed and sitemap', () => {
+  it('lists the post in the RSS feed', () => {
+    const rss = read('blog/rss.xml');
+    expect(rss).toContain('<rss version="2.0">');
+    expect(rss).toContain('<link>https://nicolasroman.com/blog/fooocus-colab-api/</link>');
+  });
+
+  it('puts the blog pages in the sitemap', () => {
+    const sitemap = read('sitemap-0.xml');
+    expect(sitemap).toContain('https://nicolasroman.com/blog/');
+    expect(sitemap).toContain('https://nicolasroman.com/blog/fooocus-colab-api/');
+  });
+});
