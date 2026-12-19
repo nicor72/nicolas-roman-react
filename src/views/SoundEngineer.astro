@@ -1,0 +1,61 @@
+---
+/** The sound engineer page, in the language of the address: /sound-engineer/ or /es/sound-engineer/. */
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Section from '../components/Section.astro';
+import Card from '../components/Card.astro';
+import { profile } from '../data/profile';
+import { sound, featured, groups } from '../data/sound';
+import { t, langOf, localePath, monthYear } from '../i18n';
+
+const lang = langOf(Astro.currentLocale);
+const text = t(lang).sound;
+---
+<Base title={`${text.title} · ${profile.name}`} description={text.description}>
+  <SiteHeader back nav={[{ label: 'Vimeo', href: sound.vimeo, external: true }]} />
+
+  <main>
+    <Section>
+      <h1>{text.title}<span class="accent">.</span></h1>
+      <p class="lead">{text.intro}</p>
+      <p class="muted">{text.before}</p>
+    </Section>
+
+    <Section title={text.selectedTitle}>
+      <div class="clips">
+        {featured.map((c) => (
+          <Card variant="media" title={c.title} meta={monthYear(c.date, lang)}>
+            <iframe
+              slot="media"
+              src={`https://player.vimeo.com/video/${c.id}?dnt=1&title=0&byline=0&portrait=0`}
+              title={c.title}
+              loading="lazy"
+              allow="fullscreen; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </Card>
+        ))}
+      </div>
+    </Section>
+
+    {groups.map((g) => (
+      <Section title={text.groups[g.key]}>
+        <ul class="plain work">
+          {g.clips.map((c) => (
+            <li>
+              <a href={`https://vimeo.com/${c.id}`} rel="noopener" target="_blank">{c.title}</a>
+              <span class="muted"> · {monthYear(c.date, lang)} · {c.length}</span>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    ))}
+
+    <Section>
+      <p>{text.allOnVimeo.before}<a href={sound.vimeo} rel="me noopener" target="_blank">Vimeo</a>{text.allOnVimeo.after} <a href={localePath(lang, '/')}>{text.backToSoftware}</a>.</p>
+    </Section>
+  </main>
+
+  <SiteFooter />
+</Base>

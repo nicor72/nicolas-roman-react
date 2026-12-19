@@ -1,18 +1,34 @@
-// Text for the blog index and the helpers its pages share.
-export const blog = {
-  title: 'Blog',
-  description:
-    'Guides and notes by Nicolás Román Hernández on web development, AI tools and the side projects built along the way.',
-  intro: 'Guides and notes on web development, AI tools and the side projects I build along the way.',
-};
+// Helpers the blog pages share. The blog texts are in src/i18n/, under blog.
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { localePath, type Lang } from '../i18n';
 
-export const languageName = { en: 'English', es: 'Español' } as const;
+export type Post = CollectionEntry<'blog'>;
 
-export function formatDate(date: Date, lang: 'en' | 'es' = 'en') {
-  return date.toLocaleDateString(lang === 'es' ? 'es-CL' : 'en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
+/** /blog/<file-name>/ for English posts, /es/blog/<file-name>/ for Spanish ones. */
+export const postPath = (post: Post) => localePath(post.data.lang, `/blog/${post.id}/`);
+
+const newestFirst = (a: Post, b: Post) => b.data.date.valueOf() - a.data.date.valueOf();
+
+export const publishedPosts = async () => (await getCollection('blog', ({ data }) => !data.draft)).sort(newestFirst);
+
+/** Posts written in a language, newest first. */
+export const postsIn = async (lang: Lang) => (await publishedPosts()).filter((p) => p.data.lang === lang);
+
+/**
+ * What the blog index in a language lists: its own posts, plus posts in the other
+ * language that have no translation yet (shown with their language next to the date).
+ */
+export async function postsListedIn(lang: Lang) {
+  const all = await publishedPosts();
+  return all.filter((p) => p.data.lang === lang || !hasTwin(p, all, lang));
+}
+
+function hasTwin(post: Post, all: Post[], lang: Lang) {
+  return !!post.data.key && all.some((p) => p.data.lang === lang && p.data.key === post.data.key);
+}
+
+/** The same post in each language it exists in, for the language switch and hreflang. */
+export function translationsOf(post: Post, all: Post[]): Partial<Record<Lang, string>> {
+  const twins = post.data.key ? all.filter((p) => p.data.key === post.data.key) : [post];
+  return Object.fromEntries(twins.map((p) => [p.data.lang, postPath(p)]));
 }

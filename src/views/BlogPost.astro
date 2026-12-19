@@ -1,0 +1,63 @@
+---
+/** One blog post. English posts live at /blog/<file>/ and Spanish ones at /es/blog/<file>/. */
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import TagList from '../components/TagList.astro';
+import { profile } from '../data/profile';
+import { publishedPosts, translationsOf, type Post } from '../data/blog';
+import { t, localePath, formatDate } from '../i18n';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { title, description, date, updated, lang, tags } = post.data;
+const text = t(lang).blog;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const day = (d: Date) => d.toISOString().slice(0, 10);
+const blogPath = localePath(lang, '/blog/');
+
+// The switch goes to the translation; with none, to the blog index in the other language.
+const translations = translationsOf(post, await publishedPosts());
+const alternates = { ...{ en: localePath('en', '/blog/'), es: localePath('es', '/blog/') }, ...translations };
+
+const postLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  inLanguage: lang,
+  datePublished: day(date),
+  ...(updated ? { dateModified: day(updated) } : {}),
+  url,
+  mainEntityOfPage: url,
+  author: { '@type': 'Person', name: profile.name, url: profile.url },
+  keywords: tags.join(', '),
+};
+---
+<Base title={`${title} · ${profile.name}`} description={description} ogType="article" ld={postLd} alternates={translations}>
+  <SiteHeader back nav={[{ label: text.title, href: blogPath }]} alternates={alternates} />
+
+  <main>
+    <article class="wrap post">
+      <header class="post-head">
+        <h1>{title}</h1>
+        <p class="muted meta">
+          <time datetime={day(date)}>{formatDate(date, lang)}</time>
+          {updated && <span> · {text.updated} <time datetime={day(updated)}>{formatDate(updated, lang)}</time></span>}
+        </p>
+        {tags.length > 0 && <TagList items={tags} />}
+      </header>
+      <div class="prose">
+        <Content />
+      </div>
+      <p class="post-end"><a href={blogPath}>{text.allPosts}</a></p>
+    </article>
+  </main>
+
+  <SiteFooter />
+</Base>

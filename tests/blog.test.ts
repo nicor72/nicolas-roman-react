@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 const read = (path: string) => readFileSync(new URL(`../dist/${path}`, import.meta.url), 'utf8');
 const home = read('index.html');
 const index = read('blog/index.html');
-const post = read('blog/fooocus-colab-agente/index.html');
+const post = read('es/blog/fooocus-colab-agente/index.html');
 
 describe('blog navigation', () => {
   it('links the blog from the home page menu', () => {
@@ -14,16 +14,16 @@ describe('blog navigation', () => {
 
   it('shows a Home link at the top and the guides at the bottom of the blog pages', () => {
     for (const page of [index, post]) {
-      expect(page.split('</header>')[0]).toMatch(/<a class="back"[^>]*href="\/"/);
+      expect(page.split('</header>')[0]).toMatch(/<a class="back"[^>]*href="\/(es\/)?"/);
       const footer = page.split('<footer')[1] ?? '';
       expect(footer).toContain('href="/styleguide/spacing/"');
       expect(footer).toContain('href="/styleguide/components/"');
     }
   });
 
-  it('links the post from the blog index and back', () => {
-    expect(index).toContain('href="/blog/fooocus-colab-agente/"');
-    expect(post).toContain('href="/blog/"');
+  it('links the English post from the English index and the Spanish post back to the Spanish index', () => {
+    expect(index).toContain('href="/blog/fooocus-colab-agent/"');
+    expect(post).toContain('href="/es/blog/"');
   });
 });
 
@@ -45,7 +45,7 @@ describe('first post', () => {
   it('has its own title, description, canonical and article type', () => {
     expect(post).toMatch(/<title>Cómo correr Fooocus gratis en Google Colab y usarlo con un agente · Nicolás Román Hernández<\/title>/);
     expect(post).toMatch(/<meta name="description" content="[^"]{80,160}"/);
-    expect(post).toContain('<link rel="canonical" href="https://nicolasroman.com/blog/fooocus-colab-agente/"');
+    expect(post).toContain('<link rel="canonical" href="https://nicolasroman.com/es/blog/fooocus-colab-agente/"');
     expect(post).toContain('<meta property="og:type" content="article"');
     expect(post.match(/<h1[\s>]/g)).toHaveLength(1);
   });
@@ -68,9 +68,10 @@ describe('first post', () => {
     expect(post).toContain('id="opcional-manejar-colab-desde-claude-code"');
   });
 
-  it('ships no JavaScript other than structured data', () => {
+  it('ships no JavaScript other than structured data and the small inline star script', () => {
     const scripts = post.match(/<script(?![^>]*application\/ld\+json)[^>]*>/g) ?? [];
-    expect(scripts).toHaveLength(0);
+    expect(scripts).toHaveLength(1);
+    expect(scripts[0]).not.toContain('src=');
   });
 
   it('shows no email address or phone number', () => {
@@ -84,16 +85,21 @@ describe('feed and sitemap', () => {
     expect(index).toContain('<link rel="alternate" type="application/rss+xml"');
   });
 
-  it('lists the post in the RSS feed', () => {
+  it('lists each post in the feed of its language', () => {
     const rss = read('blog/rss.xml');
     expect(rss).toContain('<rss version="2.0">');
-    expect(rss).toContain('<link>https://nicolasroman.com/blog/fooocus-colab-agente/</link>');
+    expect(rss).toContain('<link>https://nicolasroman.com/blog/fooocus-colab-agent/</link>');
+    expect(rss).not.toContain('fooocus-colab-agente');
+    const rssEs = read('es/blog/rss.xml');
+    expect(rssEs).toContain('<language>es</language>');
+    expect(rssEs).toContain('<link>https://nicolasroman.com/es/blog/fooocus-colab-agente/</link>');
   });
 
   it('puts the blog pages in the sitemap', () => {
     const sitemap = read('sitemap-0.xml');
     expect(sitemap).toContain('https://nicolasroman.com/blog/');
-    expect(sitemap).toContain('https://nicolasroman.com/blog/fooocus-colab-agente/');
+    expect(sitemap).toContain('https://nicolasroman.com/blog/fooocus-colab-agent/');
+    expect(sitemap).toContain('https://nicolasroman.com/es/blog/fooocus-colab-agente/');
   });
 });
 

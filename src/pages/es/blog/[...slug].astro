@@ -1,0 +1,10 @@
+---
+// Spanish blog posts. The page itself is src/views/BlogPost.astro.
+import BlogPost from '../../../views/BlogPost.astro';
+import { postsIn } from '../../../data/blog';
+
+export async function getStaticPaths() {
+  return (await postsIn('es')).map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+---
+<BlogPost post={Astro.props.post} />

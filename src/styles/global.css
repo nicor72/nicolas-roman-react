@@ -40,11 +40,23 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-
 nav { display: flex; gap: var(--space-4); flex-wrap: wrap; }
 nav a { color: var(--text); text-decoration: none; font-size: .9rem; }
 nav a:hover { color: var(--accent); }
+/* Menu and language switch at the right of the top bar. */
+.top-end { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; }
+.lang { gap: var(--space-1); font-size: .9rem; }
+.lang a { color: var(--muted); }
+.lang a:hover { color: var(--accent); }
+.lang .current { color: var(--accent); font-weight: 600; }
 section { padding-top: var(--space-8); }
 footer.wrap { padding-block: var(--space-8) var(--space-7); font-size: .9rem; }
 .footer { display: flex; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
 .footer nav a { color: var(--muted); }
 .footer nav a:hover { color: var(--accent); }
+/* Menu and language switch at the right of the top bar. */
+.top-end { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; }
+.lang { gap: var(--space-1); font-size: .9rem; }
+.lang a { color: var(--muted); }
+.lang a:hover { color: var(--accent); }
+.lang .current { color: var(--accent); font-weight: 600; }
 .back { color: var(--accent); text-decoration: none; font-weight: 600; }
 .back:hover { text-decoration: underline; }
 
@@ -53,7 +65,8 @@ footer.wrap { padding-block: var(--space-8) var(--space-7); font-size: .9rem; }
 .hero .wrap { position: relative; width: 100%; }
 .hero + section { padding-top: 0; }
 main > section:first-child:not(.hero) { padding-top: var(--space-6); }
-.sky { position: absolute; inset: 0; pointer-events: none; }
+/* Stars: a fixed layer behind every page, so they stay put while the page scrolls. */
+.sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .sky span { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: rgba(255, 255, 255, 0.5); }
 .sky span[style*="animation"] { background: rgba(255, 255, 255, 0); }
 @keyframes twinkle {

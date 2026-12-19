@@ -139,7 +139,8 @@ describe('music page', () => {
     const solo = music.indexOf('La última fiesta de los romanos', others);
     expect(dugongo).toBeGreaterThan(others);
     expect(solo).toBeGreaterThan(dugongo);
-    expect(music).toContain('Romans Last Party');
+    expect(music).not.toContain('Romans Last Party');
+    expect(music).toContain('Dugongo<span class="muted"> · Bass<');
     expect(music).not.toContain('The Maleta');
     const players = music.match(/src="https:\/\/w\.soundcloud\.com\/player\/\?url=[^"]+"/g) ?? [];
     expect(players).toHaveLength(2);
