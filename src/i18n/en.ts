@@ -131,10 +131,9 @@ export const en = {
       },
     },
     otherTitle: 'Other projects',
-    formerly: 'Formerly',
     onSoundcloud: 'on SoundCloud',
     projects: {
-      dugongo: { role: 'Guitar', text: 'Alternative rock from Santiago, Chile. Our album Submarine came out in 2018.' },
+      dugongo: { role: 'Bass', text: 'Alternative rock from Santiago, Chile. Our album Submarine came out in 2018.' },
       solo: { role: 'Solo project', text: '' },
     },
     moreOnSoundcloud: 'More on SoundCloud',

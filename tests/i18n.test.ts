@@ -74,6 +74,8 @@ describe('Spanish pages under /es/', () => {
     expect(page('es/')).toContain('dic 2021 – oct 2026');
     expect(page('es/music/')).toContain('<title>Música · Nicolás Román Hernández</title>');
     expect(page('es/music/')).toContain('17–20 sep 2026');
+    expect(page('es/music/')).toContain('Dugongo<span class="muted"> · Bajo<');
+    expect(page('es/music/')).not.toContain('Romans Last Party');
     expect(page('es/sound-engineer/')).toContain('Ingeniero en Sonido');
     expect(page('es/blog/')).toContain('Entradas');
   });

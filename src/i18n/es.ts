@@ -131,10 +131,9 @@ export const es: Dict = {
       },
     },
     otherTitle: 'Otros proyectos',
-    formerly: 'Antes',
     onSoundcloud: 'en SoundCloud',
     projects: {
-      dugongo: { role: 'Guitarra', text: 'Rock alternativo de Santiago de Chile. Nuestro disco Submarine salió en 2018.' },
+      dugongo: { role: 'Bajo', text: 'Rock alternativo de Santiago de Chile. Nuestro disco Submarine salió en 2018.' },
       solo: { role: 'Proyecto solista', text: '' },
     },
     moreOnSoundcloud: 'Más en SoundCloud',

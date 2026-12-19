@@ -58,7 +58,7 @@ const music = t(lang).music;
 
     <Section title={music.otherTitle}>
       {otherProjects.map((p) => (
-        <Card title={p.name} subtitle={music.projects[p.key].role} meta={p.formerly && `${music.formerly} ${p.formerly}`}>
+        <Card title={p.name} subtitle={music.projects[p.key].role}>
           {music.projects[p.key].text && <p>{music.projects[p.key].text}</p>}
           {p.player && (
             <iframe

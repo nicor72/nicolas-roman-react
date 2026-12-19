@@ -41,7 +41,6 @@ export const featured: Video[] = [
 export interface Project {
   key: keyof Dict['music']['projects'];
   name: string;
-  formerly?: string;
   player?: string;
   link?: string;
 }
@@ -55,7 +54,7 @@ export const otherProjects: Project[] = [
     player: 'https://soundcloud.com/dugongo_project/sets/submarine',
     link: 'https://soundcloud.com/dugongo_project',
   },
-  { key: 'solo', name: 'La última fiesta de los romanos', formerly: 'Romans Last Party', player: niko, link: niko },
+  { key: 'solo', name: 'La última fiesta de los romanos', player: niko, link: niko },
 ];
 
 export const soundcloudPlayer = (url: string) =>
