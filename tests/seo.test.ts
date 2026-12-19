@@ -66,6 +66,9 @@ describe('sound engineer page', () => {
     const embeds = sound.match(/player\.vimeo\.com\/video\/\d+/g) ?? [];
     const links = sound.match(/href="https:\/\/vimeo\.com\/\d+"/g) ?? [];
     expect(embeds).toHaveLength(4);
+    expect(embeds[0]).toContain('YBc512WhK0c');
+    expect(music).not.toContain('-T0mrAKDMEQ');
+    expect(music).not.toContain('LPA is La Puerta Amarilla');
     expect(embeds.length + links.length).toBe(21);
   });
 });

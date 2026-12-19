@@ -58,10 +58,10 @@ export const awatto = {
 };
 
 export const featured: Video[] = [
+  { id: 'YBc512WhK0c', title: 'AWATTO - CICLO MUERTO | Teaser Oficial', length: '0:31' },
   { id: 'g2-IgvECzII', title: 'Ciclo Nuevo', length: '2:51' },
   { id: '2n7sPv6bWuc', title: 'Awatto - Me resisto - En vivo LPA', length: '3:25' },
   { id: 'hFQcSXsOUyI', title: 'Awatto - Estrechez de corazón ( cover Los Prisioneros ) - En vivo LPA', length: '6:06' },
-  { id: '-T0mrAKDMEQ', title: 'Awatto - en vivo LPA 26 Junio 2026 ( Full concert)', length: '1:01:01' },
 ];
 
 // Other projects. SoundCloud facts are as listed on soundcloud.com/nicolas-roman-h and soundcloud.com/dugongo_project (titles kept as published).
