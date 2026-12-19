@@ -43,11 +43,14 @@ import { music, awatto, featured, otherProjects, soundcloudPlayer } from '../dat
     </Section>
 
     <Section title="Recent shows">
-      <ul class="plain work">
+      <div class="posters">
         {awatto.shows.map((s) => (
-          <li><strong>{s.venue}</strong><span class="muted"> · {s.date} · {s.place}</span></li>
+          <figure class="poster">
+            <img src={s.poster.src} width={s.poster.width} height={s.poster.height} alt={s.poster.alt} loading="lazy" decoding="async" />
+            <figcaption><strong>{s.venue}</strong><br /><span class="muted">{s.date} · {s.place}</span></figcaption>
+          </figure>
         ))}
-      </ul>
+      </div>
     </Section>
 
     <Section title="Other projects">

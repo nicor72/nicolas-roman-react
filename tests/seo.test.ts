@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
@@ -100,6 +100,24 @@ describe('music page', () => {
     expect(header).toContain('href="/"');
     expect(header).not.toContain('youtube.com');
     expect(header).not.toContain('instagram.com');
+  });
+
+  it('shows five show posters, newest first, each with alt text and no ticket price', () => {
+    const imgs = [...music.matchAll(/<img src="\/music\/([\w-]+)\.webp"[^>]*alt="([^"]+)"/g)];
+    expect(imgs.map((m) => m[1])).toEqual([
+      '2026-12-11-la-puerta-amarilla',
+      '2026-09-buenos-aires-tour',
+      '2026-08-06-sesiones-clandestinas',
+      '2026-06-26-la-puerta-amarilla',
+      '2025-12-17-la-puerta-amarilla',
+    ]);
+    for (const [, , alt] of imgs) {
+      expect(alt.length).toBeGreaterThan(20);
+      expect(alt).not.toMatch(/\$|passline/i);
+    }
+    for (const [, name] of imgs) {
+      expect(existsSync(new URL(`../dist/music/${name}.webp`, import.meta.url))).toBe(true);
+    }
   });
 
   it('leaves out the line-up', () => {
