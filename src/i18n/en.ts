@@ -61,7 +61,7 @@ export const en = {
     },
     stackTitle: 'Stack',
     stack: [
-      { group: 'AI', items: ['Claude', 'Codex', 'DeepSeek', 'Custom skills', 'Spec-Driven Development'] },
+      { group: 'AI', items: ['SDD', 'Skills', 'Claude', 'Codex', 'DeepSeek'] },
       { group: 'Frontend', items: ['React', 'TypeScript', 'Astro', 'JavaScript', 'Angular', 'GraphQL', 'Apollo'] },
       { group: 'Backend', items: ['Node.js', 'Go', 'PHP', 'Laravel', 'CakePHP', 'MySQL'] },
       { group: 'Testing', items: ['Unit', 'Integration', 'E2E', 'Jest', 'Vitest', 'Playwright'] },

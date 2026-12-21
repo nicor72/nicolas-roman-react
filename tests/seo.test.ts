@@ -44,7 +44,9 @@ describe('built home page', () => {
 describe('wording', () => {
   it('names the AI tools in the stack and drops the old AI section', () => {
     expect(html).not.toContain('AI-assisted engineering');
-    for (const tool of ['Claude', 'Codex', 'DeepSeek']) expect(html).toContain(`<span class="tag">${tool}</span>`);
+    const ai = html.slice(html.indexOf('<dt>AI</dt>'), html.indexOf('<dt>Frontend</dt>'));
+    const tags = [...ai.matchAll(/<span class="tag">([^<]+)<\/span>/g)].map((m) => m[1]);
+    expect(tags).toEqual(['SDD', 'Skills', 'Claude', 'Codex', 'DeepSeek']);
   });
 
   it('marks the Triceps MDA and NidarBox roles as freelance, and only those', () => {

@@ -62,7 +62,7 @@ export const es: Dict = {
     },
     stackTitle: 'Stack',
     stack: [
-      { group: 'IA', items: ['Claude', 'Codex', 'DeepSeek', 'Skills propias', 'Spec-Driven Development'] },
+      { group: 'IA', items: ['SDD', 'Skills', 'Claude', 'Codex', 'DeepSeek'] },
       { group: 'Frontend', items: ['React', 'TypeScript', 'Astro', 'JavaScript', 'Angular', 'GraphQL', 'Apollo'] },
       { group: 'Backend', items: ['Node.js', 'Go', 'PHP', 'Laravel', 'CakePHP', 'MySQL'] },
       { group: 'Testing', items: ['Unitarios', 'Integración', 'E2E', 'Jest', 'Vitest', 'Playwright'] },
