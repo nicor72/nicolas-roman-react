@@ -42,10 +42,21 @@ describe('built home page', () => {
 });
 
 describe('wording', () => {
-  it('names no specific AI product and drops the AI section', () => {
-    expect(html).not.toMatch(/claude|cursor/i);
+  it('names the AI tools in the stack and drops the old AI section', () => {
     expect(html).not.toContain('AI-assisted engineering');
-    expect(html).toContain('AI tools');
+    for (const tool of ['Claude', 'Codex', 'DeepSeek']) expect(html).toContain(`<span class="tag">${tool}</span>`);
+  });
+
+  it('marks the Triceps MDA and NidarBox roles as freelance, and only those', () => {
+    expect(html).toContain('Software Engineer · Freelance');
+    expect(html).toContain('Frontend Developer · Freelance');
+    expect(html.match(/· Freelance/g)).toHaveLength(2);
+  });
+
+  it('lists Astro right after React and TypeScript, and keeps CakePHP and jQuery', () => {
+    expect(html).toMatch(/<span class="tag">TypeScript<\/span>\s*<span class="tag">Astro<\/span>/);
+    expect(html).toContain('<span class="tag">CakePHP</span>');
+    expect(html).toContain('jQuery');
   });
 
   it('links the audio background to the sound page', () => {

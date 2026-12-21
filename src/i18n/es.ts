@@ -39,7 +39,7 @@ export const es: Dict = {
         ],
       },
       triceps: {
-        title: 'Software Engineer',
+        title: 'Software Engineer · Freelance',
         points: [
           'Participé en la construcción desde cero de una plataforma que sigue el estado físico y anímico de deportistas, y diseñé la solución de punta a punta: infraestructura, base de datos, APIs de microservicios y UX.',
         ],
@@ -52,7 +52,7 @@ export const es: Dict = {
         ],
       },
       nidarbox: {
-        title: 'Frontend Developer',
+        title: 'Frontend Developer · Freelance',
         points: ['Diseñé y construí sitios e interfaces web con HTML, CSS, JavaScript y jQuery.'],
       },
     },
@@ -62,8 +62,8 @@ export const es: Dict = {
     },
     stackTitle: 'Stack',
     stack: [
-      { group: 'IA', items: ['Herramientas de IA', 'Skills propias', 'Spec-Driven Development'] },
-      { group: 'Frontend', items: ['React', 'TypeScript', 'JavaScript', 'Angular', 'GraphQL', 'Apollo'] },
+      { group: 'IA', items: ['Claude', 'Codex', 'DeepSeek', 'Skills propias', 'Spec-Driven Development'] },
+      { group: 'Frontend', items: ['React', 'TypeScript', 'Astro', 'JavaScript', 'Angular', 'GraphQL', 'Apollo'] },
       { group: 'Backend', items: ['Node.js', 'Go', 'PHP', 'Laravel', 'CakePHP', 'MySQL'] },
       { group: 'Testing', items: ['Unitarios', 'Integración', 'E2E', 'Jest', 'Vitest', 'Playwright'] },
       { group: 'Observabilidad', items: ['Datadog', 'New Relic', 'Grafana'] },
