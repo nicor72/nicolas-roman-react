@@ -7,6 +7,16 @@ const index = read('blog/index.html');
 const post = read('es/blog/fooocus-colab-agente/index.html');
 
 describe('blog navigation', () => {
+  it('links the blog from a notebook icon beside the profile links, in the same tab, in both languages', () => {
+    for (const [html, href] of [[home, '/blog/'], [read('es/index.html'), '/es/blog/']]) {
+      const links = html.slice(html.indexOf('<ul class="links"'), html.indexOf('</ul>', html.indexOf('<ul class="links"')));
+      const blog = links.match(/<a class="icon" href="([^"]+)"([^>]*)>\s*<svg[^>]*aria-hidden="true"/g)?.find((a) => a.includes('aria-label="Blog"'));
+      expect(blog, href).toBeDefined();
+      expect(blog, href).toContain(`href="${href}"`);
+      expect(blog, href).not.toContain('target=');
+    }
+  });
+
   it('links the blog from the home page menu', () => {
     const header = home.split('</header>')[0];
     expect(header).toContain('href="/blog/"');

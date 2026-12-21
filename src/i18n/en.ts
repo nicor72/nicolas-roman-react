@@ -5,7 +5,7 @@ export const en = {
     title: 'Senior Software Engineer',
     description:
       'Senior Software Engineer in Santiago, Chile. React and TypeScript, working spec-first with AI tools and custom skills.',
-    knowsAbout: ['React', 'TypeScript', 'Node.js', 'Go', 'AI-assisted development', 'Spec-Driven Development'],
+    knowsAbout: ['React', 'TypeScript', 'Node.js', 'Go', 'AI-assisted development', 'Spec-Driven Development', 'Software testing', 'Jest', 'Vitest', 'Playwright'],
   },
 
   header: {
@@ -24,15 +24,15 @@ export const en = {
     nav: { experience: 'Experience', stack: 'Stack', contact: 'Contact', blog: 'Blog' },
     location: 'Santiago, Chile',
     summary:
-      'Software engineer with 10 years building web products. I specialize in frontend with React and TypeScript, with backend experience in Go, Node.js and PHP. I like owning the whole cycle: defining and documenting the solution before writing code, then building, testing, shipping and watching how it behaves in production.',
+      'Software engineer with 10 years of experience building web products. I specialize in frontend with React and TypeScript, with backend experience in Go, Node.js and PHP. I like owning the whole cycle: defining and documenting the solution before writing code. Building, testing, shipping and monitoring in production.',
     experience: 'Experience',
     roles: {
       mercadolibre: {
         title: 'Senior Software Engineer',
         points: [
-          'Built and maintained high-traffic CRM tools for resolving customer experience cases.',
-          'Adopted Spec-Driven Development with AI tools, with specs and RFCs before code, cutting features from weeks to days.',
-          'Wrote custom skills for our AI tools covering specs, code review, tests and repo conventions.',
+          'Built and maintained tools in the CRM responsible for resolving customer experience cases.',
+          'Adopted Spec-Driven Development with AI tools, writing specs and RFCs before code, cutting feature development from weeks to days.',
+          'Wrote custom skills for our AI tools, making code review, testing and adopting conventions easier.',
           'Used feature flags and monitoring (Datadog, New Relic, Grafana) to reduce incidents and rollbacks.',
           'Code owner of several apps, responsible for code reviews and mentoring on my team.',
         ],
@@ -40,7 +40,7 @@ export const en = {
       triceps: {
         title: 'Software Engineer',
         points: [
-          "Helped build from scratch a platform that tracks athletes' physical and mood status, designing the solution end to end: infrastructure, database, microservice APIs and UX.",
+          "Took part in building from scratch a platform that tracks athletes' physical and mood status, designing the solution end to end: infrastructure, database, microservice APIs and UX.",
         ],
       },
       eclass: {
@@ -64,6 +64,7 @@ export const en = {
       { group: 'AI', items: ['AI tools', 'Custom skills', 'Spec-Driven Development'] },
       { group: 'Frontend', items: ['React', 'TypeScript', 'JavaScript', 'Angular', 'GraphQL', 'Apollo'] },
       { group: 'Backend', items: ['Node.js', 'Go', 'PHP', 'Laravel', 'CakePHP', 'MySQL'] },
+      { group: 'Testing', items: ['Unit', 'Integration', 'E2E', 'Jest', 'Vitest', 'Playwright'] },
       { group: 'Observability', items: ['Datadog', 'New Relic', 'Grafana'] },
     ],
     educationTitle: 'Education',
@@ -79,6 +80,7 @@ export const en = {
     languages: ['Spanish (native)', 'English (intermediate)'],
     contactTitle: 'Contact',
     contact: { before: 'The best way to reach me is on ', after: '.' },
+    aboutTitle: 'More about me',
     musicTitle: 'Music',
     hobby: {
       text: 'Outside work, I play guitar in Awatto, an independent rock band from Santiago, and in a few other projects.',

@@ -6,7 +6,7 @@ export const es: Dict = {
     title: 'Senior Software Engineer',
     description:
       'Senior Software Engineer en Santiago de Chile. React y TypeScript, con specs primero y trabajo con herramientas de IA y skills propias.',
-    knowsAbout: ['React', 'TypeScript', 'Node.js', 'Go', 'Desarrollo asistido por IA', 'Spec-Driven Development'],
+    knowsAbout: ['React', 'TypeScript', 'Node.js', 'Go', 'Desarrollo asistido por IA', 'Spec-Driven Development', 'Testing de software', 'Jest', 'Vitest', 'Playwright'],
   },
 
   header: {
@@ -25,15 +25,15 @@ export const es: Dict = {
     nav: { experience: 'Experiencia', stack: 'Stack', contact: 'Contacto', blog: 'Blog' },
     location: 'Santiago, Chile',
     summary:
-      'Ingeniero de software con 10 años construyendo productos web. Me especializo en frontend con React y TypeScript, y tengo experiencia en backend con Go, Node.js y PHP. Me gusta hacerme cargo del ciclo completo: definir y documentar la solución antes de escribir código, y después construirla, probarla, publicarla y ver cómo se comporta en producción.',
+      'Ingeniero de software con 10 años de experiencia construyendo productos web. Me especializo en frontend con React y TypeScript, y tengo experiencia en backend con Go, Node.js y PHP. Me gusta hacerme cargo del ciclo completo: definir y documentar la solución antes de escribir código. Construir, probar, publicar y monitorear en producción.',
     experience: 'Experiencia',
     roles: {
       mercadolibre: {
         title: 'Senior Software Engineer',
         points: [
-          'Construí y mantuve herramientas CRM de alto tráfico para resolver casos de experiencia de clientes.',
-          'Adopté Spec-Driven Development con herramientas de IA, con specs y RFCs antes del código, y bajé el desarrollo de funcionalidades de semanas a días.',
-          'Escribí skills propias para nuestras herramientas de IA, que cubren specs, revisión de código, pruebas y convenciones del repositorio.',
+          'Construí y mantuve herramientas en el CRM responsable de resolver casos de experiencia de clientes.',
+          'Adopté Spec-Driven Development con herramientas de IA, escribiendo specs y RFCs antes del código, reduciendo el desarrollo de funcionalidades de semanas a días.',
+          'Escribí skills propias para nuestras herramientas de IA, facilitando la revisión de código, pruebas y adopción de convenciones.',
           'Usé feature flags y monitoreo (Datadog, New Relic, Grafana) para reducir incidentes y rollbacks.',
           'Code owner de varias aplicaciones, a cargo de revisiones de código y de mentorías en mi equipo.',
         ],
@@ -41,7 +41,7 @@ export const es: Dict = {
       triceps: {
         title: 'Software Engineer',
         points: [
-          'Ayudé a construir desde cero una plataforma que sigue el estado físico y anímico de deportistas, y diseñé la solución de punta a punta: infraestructura, base de datos, APIs de microservicios y UX.',
+          'Participé en la construcción desde cero de una plataforma que sigue el estado físico y anímico de deportistas, y diseñé la solución de punta a punta: infraestructura, base de datos, APIs de microservicios y UX.',
         ],
       },
       eclass: {
@@ -65,6 +65,7 @@ export const es: Dict = {
       { group: 'IA', items: ['Herramientas de IA', 'Skills propias', 'Spec-Driven Development'] },
       { group: 'Frontend', items: ['React', 'TypeScript', 'JavaScript', 'Angular', 'GraphQL', 'Apollo'] },
       { group: 'Backend', items: ['Node.js', 'Go', 'PHP', 'Laravel', 'CakePHP', 'MySQL'] },
+      { group: 'Testing', items: ['Unitarios', 'Integración', 'E2E', 'Jest', 'Vitest', 'Playwright'] },
       { group: 'Observabilidad', items: ['Datadog', 'New Relic', 'Grafana'] },
     ],
     educationTitle: 'Estudios',
@@ -80,6 +81,7 @@ export const es: Dict = {
     languages: ['Español (nativo)', 'Inglés (intermedio)'],
     contactTitle: 'Contacto',
     contact: { before: 'La mejor forma de contactarme es por ', after: '.' },
+    aboutTitle: 'Más sobre mí',
     musicTitle: 'Música',
     hobby: {
       text: 'Fuera del trabajo toco guitarra en Awatto, una banda de rock independiente de Santiago, y en algunos otros proyectos.',

@@ -87,6 +87,10 @@ h1 + .lead { margin-top: var(--space-4); }
 /* Headings */
 h2 { font-size: 1.4rem; margin: 0 0 var(--space-4); color: var(--accent); }
 h3 { font-size: 1.1rem; margin: 0; }
+
+/* Subsections inside a section, like Music under More about me: 8px under the h3, 24px between subsections */
+.sub h3 { margin-bottom: var(--space-2); }
+.sub + .sub { margin-top: var(--space-5); }
 .muted { color: var(--muted); }
 
 /* Card (experience) */

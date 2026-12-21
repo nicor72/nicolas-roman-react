@@ -200,3 +200,39 @@ describe('star background', () => {
     expect(css).toMatch(/\.sky \{[^}]*position: fixed;[^}]*z-index: -1;/);
   });
 });
+
+describe('testing experience on the home page', () => {
+  const stack = (html: string) => html.slice(html.indexOf('id="stack"'), html.indexOf('id="education"'));
+  const tags = {
+    '': ['Unit', 'Integration', 'E2E', 'Jest', 'Vitest', 'Playwright'],
+    'es/': ['Unitarios', 'Integración', 'E2E', 'Jest', 'Vitest', 'Playwright'],
+  };
+
+  it('shows a Testing group with its tags in both languages', () => {
+    for (const [p, items] of Object.entries(tags)) {
+      const html = stack(page(p));
+      expect(html, p).toContain('<dt>Testing</dt>');
+      for (const item of items) expect(html, `${p} ${item}`).toContain(`<span class="tag">${item}</span>`);
+      expect(html, p).not.toMatch(/Postman|API tests|Tests de API/);
+    }
+  });
+
+  it('names testing in the summary', () => {
+    expect(page('')).toContain('Building, testing, shipping and monitoring in production.');
+    expect(page('es/')).toContain('Construir, probar, publicar y monitorear en producción.');
+  });
+});
+
+describe('More about me section', () => {
+  it('holds Music as a subsection in both languages, after Contact', () => {
+    for (const [p, title, music] of [['', 'More about me', 'Music'], ['es/', 'Más sobre mí', 'Música']]) {
+      const html = page(p);
+      const about = html.indexOf('id="about"');
+      expect(about, p).toBeGreaterThan(html.indexOf('id="contact"'));
+      const section = html.slice(about, html.indexOf('</section>', about));
+      expect(section, p).toContain(`<h2>${title}</h2>`);
+      expect(section, p).toMatch(new RegExp(`<div class="sub" id="music"[^>]*>\\s*<h3>${music}</h3>`));
+      expect(section, p).toContain(`href="/${p}music/"`);
+    }
+  });
+});
