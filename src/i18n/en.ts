@@ -31,7 +31,7 @@ export const en = {
         title: 'Senior Software Engineer',
         points: [
           'Built and maintained tools in the CRM responsible for resolving customer experience cases.',
-          'Adopted Spec-Driven Development with AI tools, with specs and RFCs before code, cutting features from weeks to days.',
+          'Adopted Spec-Driven Development with AI tools, writing specs and RFCs before code, cutting feature development from weeks to days.',
           'Wrote custom skills for our AI tools covering specs, code review, tests and repo conventions.',
           'Used feature flags and monitoring (Datadog, New Relic, Grafana) to reduce incidents and rollbacks.',
           'Code owner of several apps, responsible for code reviews and mentoring on my team.',
