@@ -222,3 +222,17 @@ describe('testing experience on the home page', () => {
     expect(page('es/')).toContain('Construir, probar, publicar y monitorear en producción.');
   });
 });
+
+describe('More about me section', () => {
+  it('holds Music as a subsection in both languages, after Contact', () => {
+    for (const [p, title, music] of [['', 'More about me', 'Music'], ['es/', 'Más sobre mí', 'Música']]) {
+      const html = page(p);
+      const about = html.indexOf('id="about"');
+      expect(about, p).toBeGreaterThan(html.indexOf('id="contact"'));
+      const section = html.slice(about, html.indexOf('</section>', about));
+      expect(section, p).toContain(`<h2>${title}</h2>`);
+      expect(section, p).toMatch(new RegExp(`<div class="sub" id="music"[^>]*>\\s*<h3>${music}</h3>`));
+      expect(section, p).toContain(`href="/${p}music/"`);
+    }
+  });
+});

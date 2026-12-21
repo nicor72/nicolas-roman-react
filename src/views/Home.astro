@@ -74,8 +74,11 @@ const path = (p: string) => localePath(lang, p);
       <p>{home.contact.before}<a href={profile.links[0].href} rel="me noopener" target="_blank">LinkedIn</a>{home.contact.after}</p>
     </Section>
 
-    <Section id="music" title={home.musicTitle}>
-      <p>{home.hobby.text} <a href={path('/music/')}>{home.hobby.link}</a>.</p>
+    <Section id="about" title={home.aboutTitle}>
+      <div class="sub" id="music">
+        <h3>{home.musicTitle}</h3>
+        <p>{home.hobby.text} <a href={path('/music/')}>{home.hobby.link}</a>.</p>
+      </div>
     </Section>
   </main>
 

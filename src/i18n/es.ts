@@ -81,6 +81,7 @@ export const es: Dict = {
     languages: ['Español (nativo)', 'Inglés (intermedio)'],
     contactTitle: 'Contacto',
     contact: { before: 'La mejor forma de contactarme es por ', after: '.' },
+    aboutTitle: 'Más sobre mí',
     musicTitle: 'Música',
     hobby: {
       text: 'Fuera del trabajo toco guitarra en Awatto, una banda de rock independiente de Santiago, y en algunos otros proyectos.',

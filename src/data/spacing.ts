@@ -46,6 +46,8 @@ export const elements: { area: string; items: { name: string; px: string; token:
     items: [
       { name: 'Last element to the next heading', px: '64', token: '--space-8' },
       { name: 'Heading to content', px: '16', token: '--space-4' },
+      { name: 'Subheading to content', px: '8', token: '--space-2' },
+      { name: 'Between subsections', px: '24', token: '--space-5' },
       { name: 'Last section to footer', px: '64', token: '--space-8' },
       { name: 'Footer to the bottom edge', px: '48', token: '--space-7' },
     ],

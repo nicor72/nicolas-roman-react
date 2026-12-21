@@ -80,6 +80,7 @@ export const en = {
     languages: ['Spanish (native)', 'English (intermediate)'],
     contactTitle: 'Contact',
     contact: { before: 'The best way to reach me is on ', after: '.' },
+    aboutTitle: 'More about me',
     musicTitle: 'Music',
     hobby: {
       text: 'Outside work, I play guitar in Awatto, an independent rock band from Santiago, and in a few other projects.',
