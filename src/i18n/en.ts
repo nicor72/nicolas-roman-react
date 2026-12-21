@@ -64,7 +64,7 @@ export const en = {
       { group: 'AI', items: ['AI tools', 'Custom skills', 'Spec-Driven Development'] },
       { group: 'Frontend', items: ['React', 'TypeScript', 'JavaScript', 'Angular', 'GraphQL', 'Apollo'] },
       { group: 'Backend', items: ['Node.js', 'Go', 'PHP', 'Laravel', 'CakePHP', 'MySQL'] },
-      { group: 'Testing', items: ['Unit tests', 'Integration tests', 'API tests', 'Postman', 'End-to-end (E2E)', 'Playwright'] },
+      { group: 'Testing', items: ['Unit tests', 'Integration tests', 'End-to-end (E2E)', 'Playwright'] },
       { group: 'Observability', items: ['Datadog', 'New Relic', 'Grafana'] },
     ],
     educationTitle: 'Education',

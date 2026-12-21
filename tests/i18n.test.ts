@@ -204,8 +204,8 @@ describe('star background', () => {
 describe('testing experience on the home page', () => {
   const stack = (html: string) => html.slice(html.indexOf('id="stack"'), html.indexOf('id="education"'));
   const tags = {
-    '': ['Unit tests', 'Integration tests', 'API tests', 'Postman', 'End-to-end (E2E)', 'Playwright'],
-    'es/': ['Tests unitarios', 'Tests de integración', 'Tests de API', 'Postman', 'End-to-end (E2E)', 'Playwright'],
+    '': ['Unit tests', 'Integration tests', 'End-to-end (E2E)', 'Playwright'],
+    'es/': ['Tests unitarios', 'Tests de integración', 'End-to-end (E2E)', 'Playwright'],
   };
 
   it('shows a Testing group with its tags in both languages', () => {
@@ -213,6 +213,7 @@ describe('testing experience on the home page', () => {
       const html = stack(page(p));
       expect(html, p).toContain('<dt>Testing</dt>');
       for (const item of items) expect(html, `${p} ${item}`).toContain(`<span class="tag">${item}</span>`);
+      expect(html, p).not.toMatch(/Postman|API tests|Tests de API/);
     }
   });
 

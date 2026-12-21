@@ -65,7 +65,7 @@ export const es: Dict = {
       { group: 'IA', items: ['Herramientas de IA', 'Skills propias', 'Spec-Driven Development'] },
       { group: 'Frontend', items: ['React', 'TypeScript', 'JavaScript', 'Angular', 'GraphQL', 'Apollo'] },
       { group: 'Backend', items: ['Node.js', 'Go', 'PHP', 'Laravel', 'CakePHP', 'MySQL'] },
-      { group: 'Testing', items: ['Tests unitarios', 'Tests de integración', 'Tests de API', 'Postman', 'End-to-end (E2E)', 'Playwright'] },
+      { group: 'Testing', items: ['Tests unitarios', 'Tests de integración', 'End-to-end (E2E)', 'Playwright'] },
       { group: 'Observabilidad', items: ['Datadog', 'New Relic', 'Grafana'] },
     ],
     educationTitle: 'Estudios',
