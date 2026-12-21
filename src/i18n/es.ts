@@ -31,7 +31,7 @@ export const es: Dict = {
       mercadolibre: {
         title: 'Senior Software Engineer',
         points: [
-          'Construí y mantuve herramientas CRM de alto tráfico para resolver casos de experiencia de clientes.',
+          'Construí y mantuve herramientas en el CRM responsable de resolver casos de experiencia de clientes.',
           'Adopté Spec-Driven Development con herramientas de IA, con specs y RFCs antes del código, y bajé el desarrollo de funcionalidades de semanas a días.',
           'Escribí skills propias para nuestras herramientas de IA, que cubren specs, revisión de código, pruebas y convenciones del repositorio.',
           'Usé feature flags y monitoreo (Datadog, New Relic, Grafana) para reducir incidentes y rollbacks.',

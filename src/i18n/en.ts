@@ -30,7 +30,7 @@ export const en = {
       mercadolibre: {
         title: 'Senior Software Engineer',
         points: [
-          'Built and maintained high-traffic CRM tools for resolving customer experience cases.',
+          'Built and maintained tools in the CRM responsible for resolving customer experience cases.',
           'Adopted Spec-Driven Development with AI tools, with specs and RFCs before code, cutting features from weeks to days.',
           'Wrote custom skills for our AI tools covering specs, code review, tests and repo conventions.',
           'Used feature flags and monitoring (Datadog, New Relic, Grafana) to reduce incidents and rollbacks.',
