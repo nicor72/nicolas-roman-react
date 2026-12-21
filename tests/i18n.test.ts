@@ -200,3 +200,24 @@ describe('star background', () => {
     expect(css).toMatch(/\.sky \{[^}]*position: fixed;[^}]*z-index: -1;/);
   });
 });
+
+describe('testing experience on the home page', () => {
+  const stack = (html: string) => html.slice(html.indexOf('id="stack"'), html.indexOf('id="education"'));
+  const tags = {
+    '': ['Unit tests', 'Integration tests', 'API tests', 'Postman', 'End-to-end (E2E)', 'Playwright'],
+    'es/': ['Tests unitarios', 'Tests de integración', 'Tests de API', 'Postman', 'End-to-end (E2E)', 'Playwright'],
+  };
+
+  it('shows a Testing group with its tags in both languages', () => {
+    for (const [p, items] of Object.entries(tags)) {
+      const html = stack(page(p));
+      expect(html, p).toContain('<dt>Testing</dt>');
+      for (const item of items) expect(html, `${p} ${item}`).toContain(`<span class="tag">${item}</span>`);
+    }
+  });
+
+  it('mentions the kinds of tests in the summary', () => {
+    expect(page('')).toContain('testing (unit, integration and end-to-end)');
+    expect(page('es/')).toContain('probarla (tests unitarios, de integración y end-to-end)');
+  });
+});

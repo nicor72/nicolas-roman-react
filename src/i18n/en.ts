@@ -5,7 +5,7 @@ export const en = {
     title: 'Senior Software Engineer',
     description:
       'Senior Software Engineer in Santiago, Chile. React and TypeScript, working spec-first with AI tools and custom skills.',
-    knowsAbout: ['React', 'TypeScript', 'Node.js', 'Go', 'AI-assisted development', 'Spec-Driven Development'],
+    knowsAbout: ['React', 'TypeScript', 'Node.js', 'Go', 'AI-assisted development', 'Spec-Driven Development', 'Software testing', 'Playwright'],
   },
 
   header: {
@@ -24,7 +24,7 @@ export const en = {
     nav: { experience: 'Experience', stack: 'Stack', contact: 'Contact', blog: 'Blog' },
     location: 'Santiago, Chile',
     summary:
-      'Software engineer with 10 years building web products. I specialize in frontend with React and TypeScript, with backend experience in Go, Node.js and PHP. I like owning the whole cycle: defining and documenting the solution before writing code, then building, testing, shipping and watching how it behaves in production.',
+      'Software engineer with 10 years building web products. I specialize in frontend with React and TypeScript, with backend experience in Go, Node.js and PHP. I like owning the whole cycle: defining and documenting the solution before writing code, then building, testing (unit, integration and end-to-end), shipping and watching how it behaves in production.',
     experience: 'Experience',
     roles: {
       mercadolibre: {
@@ -64,6 +64,7 @@ export const en = {
       { group: 'AI', items: ['AI tools', 'Custom skills', 'Spec-Driven Development'] },
       { group: 'Frontend', items: ['React', 'TypeScript', 'JavaScript', 'Angular', 'GraphQL', 'Apollo'] },
       { group: 'Backend', items: ['Node.js', 'Go', 'PHP', 'Laravel', 'CakePHP', 'MySQL'] },
+      { group: 'Testing', items: ['Unit tests', 'Integration tests', 'API tests', 'Postman', 'End-to-end (E2E)', 'Playwright'] },
       { group: 'Observability', items: ['Datadog', 'New Relic', 'Grafana'] },
     ],
     educationTitle: 'Education',
