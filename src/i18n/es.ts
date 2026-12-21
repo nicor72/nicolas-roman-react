@@ -41,7 +41,7 @@ export const es: Dict = {
       triceps: {
         title: 'Software Engineer',
         points: [
-          'Ayudé a construir desde cero una plataforma que sigue el estado físico y anímico de deportistas, y diseñé la solución de punta a punta: infraestructura, base de datos, APIs de microservicios y UX.',
+          'Participé en la construcción desde cero de una plataforma que sigue el estado físico y anímico de deportistas, y diseñé la solución de punta a punta: infraestructura, base de datos, APIs de microservicios y UX.',
         ],
       },
       eclass: {

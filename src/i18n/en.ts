@@ -40,7 +40,7 @@ export const en = {
       triceps: {
         title: 'Software Engineer',
         points: [
-          "Helped build from scratch a platform that tracks athletes' physical and mood status, designing the solution end to end: infrastructure, database, microservice APIs and UX.",
+          "Took part in building from scratch a platform that tracks athletes' physical and mood status, designing the solution end to end: infrastructure, database, microservice APIs and UX.",
         ],
       },
       eclass: {
