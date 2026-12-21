@@ -217,8 +217,8 @@ describe('testing experience on the home page', () => {
     }
   });
 
-  it('mentions the kinds of tests in the summary', () => {
-    expect(page('')).toContain('testing (unit, integration and end-to-end)');
-    expect(page('es/')).toContain('probarla (tests unitarios, de integración y end-to-end)');
+  it('names testing in the summary', () => {
+    expect(page('')).toContain('Building, testing, shipping and monitoring in production.');
+    expect(page('es/')).toContain('Construir, probar, publicar y monitorear en producción.');
   });
 });
