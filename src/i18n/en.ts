@@ -5,7 +5,7 @@ export const en = {
     title: 'Senior Software Engineer',
     description:
       'Senior Software Engineer in Santiago, Chile. React and TypeScript, working spec-first with AI tools and custom skills.',
-    knowsAbout: ['React', 'TypeScript', 'Node.js', 'Go', 'AI-assisted development', 'Spec-Driven Development', 'Software testing', 'Playwright', 'Vitest'],
+    knowsAbout: ['React', 'TypeScript', 'Node.js', 'Go', 'AI-assisted development', 'Spec-Driven Development', 'Software testing', 'Jest', 'Vitest', 'Playwright'],
   },
 
   header: {
@@ -64,7 +64,7 @@ export const en = {
       { group: 'AI', items: ['AI tools', 'Custom skills', 'Spec-Driven Development'] },
       { group: 'Frontend', items: ['React', 'TypeScript', 'JavaScript', 'Angular', 'GraphQL', 'Apollo'] },
       { group: 'Backend', items: ['Node.js', 'Go', 'PHP', 'Laravel', 'CakePHP', 'MySQL'] },
-      { group: 'Testing', items: ['Unit tests', 'Integration tests', 'End-to-end (E2E)', 'Playwright', 'Vitest'] },
+      { group: 'Testing', items: ['Unit', 'Integration', 'E2E', 'Jest', 'Vitest', 'Playwright'] },
       { group: 'Observability', items: ['Datadog', 'New Relic', 'Grafana'] },
     ],
     educationTitle: 'Education',
