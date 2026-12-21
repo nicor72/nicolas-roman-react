@@ -38,7 +38,7 @@ export const en = {
         ],
       },
       triceps: {
-        title: 'Software Engineer',
+        title: 'Software Engineer · Freelance',
         points: [
           "Took part in building from scratch a platform that tracks athletes' physical and mood status, designing the solution end to end: infrastructure, database, microservice APIs and UX.",
         ],
@@ -51,7 +51,7 @@ export const en = {
         ],
       },
       nidarbox: {
-        title: 'Frontend Developer',
+        title: 'Frontend Developer · Freelance',
         points: ['Designed and built websites and web interfaces with HTML, CSS, JavaScript and jQuery.'],
       },
     },
@@ -61,8 +61,8 @@ export const en = {
     },
     stackTitle: 'Stack',
     stack: [
-      { group: 'AI', items: ['AI tools', 'Custom skills', 'Spec-Driven Development'] },
-      { group: 'Frontend', items: ['React', 'TypeScript', 'JavaScript', 'Angular', 'GraphQL', 'Apollo'] },
+      { group: 'AI', items: ['SDD', 'Skills', 'Claude', 'Codex', 'DeepSeek'] },
+      { group: 'Frontend', items: ['React', 'TypeScript', 'Astro', 'JavaScript', 'Angular', 'GraphQL', 'Apollo'] },
       { group: 'Backend', items: ['Node.js', 'Go', 'PHP', 'Laravel', 'CakePHP', 'MySQL'] },
       { group: 'Testing', items: ['Unit', 'Integration', 'E2E', 'Jest', 'Vitest', 'Playwright'] },
       { group: 'Observability', items: ['Datadog', 'New Relic', 'Grafana'] },
