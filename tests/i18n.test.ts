@@ -204,8 +204,8 @@ describe('star background', () => {
 describe('testing experience on the home page', () => {
   const stack = (html: string) => html.slice(html.indexOf('id="stack"'), html.indexOf('id="education"'));
   const tags = {
-    '': ['Unit tests', 'Integration tests', 'End-to-end (E2E)', 'Playwright'],
-    'es/': ['Tests unitarios', 'Tests de integración', 'End-to-end (E2E)', 'Playwright'],
+    '': ['Unit tests', 'Integration tests', 'End-to-end (E2E)', 'Playwright', 'Vitest'],
+    'es/': ['Tests unitarios', 'Tests de integración', 'End-to-end (E2E)', 'Playwright', 'Vitest'],
   };
 
   it('shows a Testing group with its tags in both languages', () => {
