@@ -24,7 +24,7 @@ export const en = {
     nav: { experience: 'Experience', stack: 'Stack', contact: 'Contact', blog: 'Blog' },
     location: 'Santiago, Chile',
     summary:
-      'Software engineer with 10 years building web products. I specialize in frontend with React and TypeScript, with backend experience in Go, Node.js and PHP. I like owning the whole cycle: defining and documenting the solution before writing code, then building, testing (unit, integration and end-to-end), shipping and watching how it behaves in production.',
+      'Software engineer with 10 years of experience building web products. I specialize in frontend with React and TypeScript, with backend experience in Go, Node.js and PHP. I like owning the whole cycle: defining and documenting the solution before writing code, then building, testing (unit, integration and end-to-end), shipping and watching how it behaves in production.',
     experience: 'Experience',
     roles: {
       mercadolibre: {

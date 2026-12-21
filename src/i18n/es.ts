@@ -25,7 +25,7 @@ export const es: Dict = {
     nav: { experience: 'Experiencia', stack: 'Stack', contact: 'Contacto', blog: 'Blog' },
     location: 'Santiago, Chile',
     summary:
-      'Ingeniero de software con 10 años construyendo productos web. Me especializo en frontend con React y TypeScript, y tengo experiencia en backend con Go, Node.js y PHP. Me gusta hacerme cargo del ciclo completo: definir y documentar la solución antes de escribir código, y después construirla, probarla (tests unitarios, de integración y end-to-end), publicarla y ver cómo se comporta en producción.',
+      'Ingeniero de software con 10 años de experiencia construyendo productos web. Me especializo en frontend con React y TypeScript, y tengo experiencia en backend con Go, Node.js y PHP. Me gusta hacerme cargo del ciclo completo: definir y documentar la solución antes de escribir código, y después construirla, probarla (tests unitarios, de integración y end-to-end), publicarla y ver cómo se comporta en producción.',
     experience: 'Experiencia',
     roles: {
       mercadolibre: {
