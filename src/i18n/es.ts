@@ -33,7 +33,7 @@ export const es: Dict = {
         points: [
           'Construí y mantuve herramientas en el CRM responsable de resolver casos de experiencia de clientes.',
           'Adopté Spec-Driven Development con herramientas de IA, escribiendo specs y RFCs antes del código, reduciendo el desarrollo de funcionalidades de semanas a días.',
-          'Escribí skills propias para nuestras herramientas de IA, que cubren specs, revisión de código, pruebas y convenciones del repositorio.',
+          'Escribí skills propias para nuestras herramientas de IA, facilitando la revisión de código, pruebas y adopción de convenciones.',
           'Usé feature flags y monitoreo (Datadog, New Relic, Grafana) para reducir incidentes y rollbacks.',
           'Code owner de varias aplicaciones, a cargo de revisiones de código y de mentorías en mi equipo.',
         ],
