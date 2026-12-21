@@ -33,6 +33,7 @@ const path = (p: string) => localePath(lang, p);
         <p class="lead">{home.summary}</p>
         <ul class="links">
           {profile.links.map((l) => <li><IconLink label={l.label} icon={l.icon} href={l.href} /></li>)}
+          <li><IconLink label={home.nav.blog} icon="notebook" href={path('/blog/')} external={false} /></li>
         </ul>
       </div>
     </section>

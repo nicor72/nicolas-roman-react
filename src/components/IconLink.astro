@@ -2,15 +2,18 @@
 /**
  * An icon-only link with an accessible name and a hover lift.
  * <IconLink label="GitHub" icon="github" href="https://github.com/nicor72" />
+ * <IconLink label="Blog" icon="notebook" href="/blog/" external={false} />
+ * Links to other sites open in a new tab; with external={false} the link stays in the same tab.
  */
 import { icons } from '../data/icons';
 interface Props {
   label: string;
   icon: keyof typeof icons;
   href: string;
+  external?: boolean;
 }
-const { label, icon, href } = Astro.props;
+const { label, icon, href, external = true } = Astro.props;
 ---
-<a class="icon" href={href} rel="me noopener" target="_blank" aria-label={label} title={label}>
+<a class="icon" href={href} rel={external ? 'me noopener' : undefined} target={external ? '_blank' : undefined} aria-label={label} title={label}>
   <Fragment set:html={icons[icon]} />
 </a>
