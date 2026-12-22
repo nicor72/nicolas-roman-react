@@ -53,7 +53,7 @@ export function planClouds(rand: () => number = Math.random): Cloud[] {
       top: ((i + rand() * 0.8) / CLOUDS) * 85,
       left: rand() * 90,
       width: between(rand, CLOUD_WIDTH_VW),
-      opacity: 0.55 + rand() * 0.35,
+      opacity: 0.7 + rand() * 0.3,
       drift,
       delay: -rand() * drift,
     };

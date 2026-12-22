@@ -22,11 +22,11 @@
    the teal is darker here, since the dark-mode teal on a light background reads at 1.8:1. */
 @media (prefers-color-scheme: light) {
   :root {
-    --bg: #e8f1f9;
+    --bg: #d6e8f5;
     --surface: #ffffff;
     --text: #1a202c;
     --muted: #4a5568;
-    --accent: #0f766e;
+    --accent: #0d6b63;
   }
   .star { display: none; }
   .cloud { display: block; }
@@ -92,7 +92,7 @@ main > section:first-child:not(.hero) { padding-top: var(--space-6); }
   0%, 100% { opacity: .25; }
   45% { opacity: .7; animation-timing-function: ease-out; }
 }
-.cloud { display: none; position: absolute; aspect-ratio: 5 / 2; border-radius: 50%; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); filter: blur(12px); }
+.cloud { display: none; position: absolute; aspect-ratio: 5 / 2; border-radius: 50%; background: radial-gradient(closest-side, #fff 35%, rgba(255, 255, 255, 0)); filter: blur(6px); }
 /* Clouds cross the whole screen, from just off the left edge to just off the right. */
 .cloud.drift { left: 0 !important; animation: drift linear infinite; }
 @keyframes drift {
