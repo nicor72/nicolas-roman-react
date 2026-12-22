@@ -28,8 +28,6 @@
     --muted: #4a5568;
     --accent: #0d6b63;
   }
-  .star { display: none; }
-  .cloud { display: block; }
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -98,6 +96,10 @@ main > section:first-child:not(.hero) { padding-top: var(--space-6); }
 @keyframes drift {
   from { transform: translateX(-40vw); }
   to { transform: translateX(110vw); }
+}
+@media (prefers-color-scheme: light) {
+  .star { display: none; }
+  .cloud { display: block; }
 }
 h1 { font-size: clamp(2.2rem, 6vw, 3.5rem); line-height: 1.1; margin: 0 0 var(--space-2); font-weight: 600; letter-spacing: -0.02em; }
 .accent { color: var(--accent); }

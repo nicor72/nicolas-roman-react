@@ -73,3 +73,12 @@ describe('sky', () => {
     expect(sky).toMatch(/twinkle && !still/);
   });
 });
+
+describe('sky layers', () => {
+  it('shows the clouds in light mode after the rule that hides them', () => {
+    const hide = css.indexOf('.cloud { display: none;');
+    const show = css.indexOf('.cloud { display: block; }');
+    expect(hide).toBeGreaterThan(-1);
+    expect(show).toBeGreaterThan(hide);
+  });
+});
