@@ -184,13 +184,13 @@ describe('English Fooocus guide', () => {
 });
 
 describe('star background', () => {
-  it('is on every page in both languages, drawn by one small inline script', () => {
+  it('is on every page in both languages, drawn by a small inline script', () => {
     for (const p of [...pages, ...pages.map((x) => `es/${x}`), posts.en, posts.es, 'styleguide/spacing/', 'styleguide/components/']) {
       const html = page(p);
       expect(html, p).toContain('<div class="sky" id="sky" aria-hidden="true"></div>');
       const scripts = html.match(/<script(?![^>]*application\/ld\+json)[^>]*>/g) ?? [];
-      expect(scripts, p).toHaveLength(1);
-      expect(scripts[0], p).not.toContain('src=');
+      expect(scripts, p).toHaveLength(2);
+      for (const sc of scripts) expect(sc, p).not.toContain('src=');
       expect(html, p).toContain("prefers-reduced-motion: reduce");
     }
   });

@@ -13,6 +13,8 @@ export const es: Dict = {
     home: 'Inicio',
     sections: 'Secciones',
     language: 'Idioma',
+    toLight: 'Cambiar a modo claro',
+    toDark: 'Cambiar a modo oscuro',
   },
 
   footer: {

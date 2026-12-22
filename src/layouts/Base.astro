@@ -58,7 +58,15 @@ const personLd = {
     {versions.length > 1 && alternates.en && <link rel="alternate" hreflang="x-default" href={abs(alternates.en)} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#1a202c" />
+    <script is:inline>
+      // Apply a saved light / dark choice before the page paints (see src/scripts/theme.ts).
+      try {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch {}
+    </script>
+    <meta name="theme-color" content="#1a202c" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#d6e8f5" media="(prefers-color-scheme: light)" />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
@@ -78,22 +86,14 @@ const personLd = {
   <body>
     <div class="sky" id="sky" aria-hidden="true"></div>
     <slot />
-    <script is:inline>
-      {
-        // Twinkling stars from the original site, behind every page, drawn once on load.
-        // With reduced motion they stay still.
-        const sky = document.getElementById('sky');
-        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const frag = document.createDocumentFragment();
-        for (let i = 0; i < 150; i++) {
-          const s = document.createElement('span');
-          s.style.top = Math.random() * 100 + '%';
-          s.style.left = Math.random() * 100 + '%';
-          if (!still) s.style.animation = `twinkle ${5 + Math.random() * 5}s linear ${1 + Math.random()}s infinite`;
-          frag.appendChild(s);
-        }
-        sky.appendChild(frag);
-      }
+    <script>
+      // Stars at night and slow clouds by day (src/scripts/sky.ts), and the light / dark switch
+      // in the top bar (src/scripts/theme.ts). One small script, inlined into each page.
+      import { drawSky } from '../scripts/sky';
+      import { initThemeSwitch } from '../scripts/theme';
+      const sky = document.getElementById('sky');
+      if (sky) drawSky(sky);
+      document.querySelectorAll<HTMLButtonElement>('.theme-switch').forEach(initThemeSwitch);
     </script>
   </body>
 </html>

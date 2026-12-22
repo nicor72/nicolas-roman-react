@@ -68,13 +68,13 @@ const docs = {
     </Section>
 
     <Section title="IconLink">
-      <p>An icon-only link. <code>label</code> is read by screen readers and shown as a tooltip; <code>icon</code> is one of <code>linkedin</code>, <code>github</code>, <code>gitlab</code> or <code>notebook</code>. Links to other sites open in a new tab; <code>external=&#123;false&#125;</code> keeps an internal link, like the blog, in the same tab. It lifts and turns teal on hover.</p>
+      <p>An icon-only link. <code>label</code> is read by screen readers and shown as a tooltip; <code>icon</code> is one of <code>linkedin</code>, <code>github</code>, <code>gitlab</code> or <code>notebook</code>. Links to other sites open in a new tab; <code>external=&#123;false&#125;</code> keeps an internal link, like the blog, in the same tab. It lifts a little and turns teal on hover, and presses in when touched.</p>
       <div class="example"><IconLink label="GitHub" icon="github" href="https://github.com/nicor72" /></div>
       <pre><code set:text={docs.iconLink} /></pre>
     </Section>
 
     <Section title="SiteHeader and SiteFooter">
-      <p><code>SiteHeader</code> shows the name on the home page. With <code>back</code> it shows a Home link first, for inner pages; on a Spanish page it reads Inicio and goes to <code>/es/</code>. <code>nav</code> takes links; add <code>external: true</code> for links that leave the site. The EN / ES switch sits at its right end, 24px after the menu. <code>SiteFooter</code> has no props and links to these two guides.</p>
+      <p><code>SiteHeader</code> shows the name on the home page. With <code>back</code> it shows a Home link first, for inner pages; on a Spanish page it reads Inicio and goes to <code>/es/</code>. <code>nav</code> takes links; add <code>external: true</code> for links that leave the site. The EN / ES switch sits at its right end, 24px after the menu. The top bar always ends with the EN / ES switch and <code>ThemeSwitch</code>, a 44px sun or moon button that switches between light and dark mode; with no choice saved, the page follows the device. <code>SiteFooter</code> has no props and links to these two guides.</p>
       <pre><code set:text={docs.header} /></pre>
       <pre><code set:text={docs.footer} /></pre>
     </Section>

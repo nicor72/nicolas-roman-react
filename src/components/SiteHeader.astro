@@ -1,12 +1,13 @@
 ---
 /**
  * The top bar. On the home page it shows the name; on inner pages (back) it shows a Home link first.
- * The EN / ES switch always sits at the right end.
+ * The EN / ES switch and the light / dark switch always sit at the right end.
  * <SiteHeader nav={[{ label: 'Stack', href: '#stack' }]} />
  * <SiteHeader back nav={[{ label: 'Vimeo', href: 'https://vimeo.com/nicor72', external: true }]} />
  * <SiteHeader back alternates={{ en: '/blog/a/', es: '/es/blog/b/' }} />
  */
 import LangSwitch from './LangSwitch.astro';
+import ThemeSwitch from './ThemeSwitch.astro';
 import { profile } from '../data/profile';
 import { t, langOf, localePath, type Lang } from '../i18n';
 interface NavItem {
@@ -39,5 +40,6 @@ const text = t(lang).header;
       </nav>
     )}
     <LangSwitch alternates={alternates} />
+    <ThemeSwitch />
   </div>
 </header>

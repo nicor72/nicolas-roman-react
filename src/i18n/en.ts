@@ -12,6 +12,8 @@ export const en = {
     home: 'Home',
     sections: 'Sections',
     language: 'Language',
+    toLight: 'Switch to light mode',
+    toDark: 'Switch to dark mode',
   },
 
   footer: {

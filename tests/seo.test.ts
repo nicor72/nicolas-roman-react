@@ -34,10 +34,10 @@ describe('built home page', () => {
     expect(html).not.toContain('<div id="root"></div>');
   });
 
-  it('ships only the small inline star script, no external JavaScript', () => {
+  it('ships only two small inline scripts (saved mode, then sky and switch), no external JavaScript', () => {
     const scripts = html.match(/<script(?![^>]*application\/ld\+json)[^>]*>/g) ?? [];
-    expect(scripts).toHaveLength(1);
-    expect(scripts[0]).not.toContain('src=');
+    expect(scripts).toHaveLength(2);
+    for (const sc of scripts) expect(sc).not.toContain('src=');
   });
 });
 
@@ -185,6 +185,12 @@ describe('spacing scale', () => {
       }
     }
     expect(offScale).toEqual([]);
+  });
+
+  it('gives menu, language, back and footer links a 44px tap height and uses the system font', () => {
+    expect(css).toMatch(/nav a, \.lang \.current, \.back \{[^}]*min-height: 44px/);
+    expect(css).toMatch(/:active \{[^}]*transform/);
+    expect(css).not.toMatch(/\bInter\b/);
   });
 });
 
