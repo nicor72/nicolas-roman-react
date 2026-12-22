@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { planClouds, planStars, STARS, TWINKLE_EVERY, TWINKLE_SECONDS, CLOUDS, DRIFT_SECONDS } from '../src/scripts/sky';
+
+const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
+
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(a: string, b: string) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+function palette(block: string) {
+  const vars: Record<string, string> = {};
+  for (const [, name, value] of block.matchAll(/--(bg|surface|text|muted|accent):\s*(#[0-9a-f]{6})/gi)) vars[name] = value;
+  return vars;
+}
+
+describe('colors', () => {
+  const dark = palette(css.slice(0, css.indexOf('@media (prefers-color-scheme: light)')));
+  const light = palette(css.slice(css.indexOf('@media (prefers-color-scheme: light)')));
+
+  it('has a dark and a light palette', () => {
+    expect(Object.keys(dark).sort()).toEqual(['accent', 'bg', 'muted', 'surface', 'text']);
+    expect(Object.keys(light).sort()).toEqual(['accent', 'bg', 'muted', 'surface', 'text']);
+  });
+
+  for (const [mode, p] of [['dark', dark], ['light', light]] as const) {
+    it(`keeps text, gray and teal at 4.5:1 or more on the page and on cards in ${mode} mode`, () => {
+      for (const fg of [p.text, p.muted, p.accent]) {
+        for (const bg of [p.bg, p.surface]) expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+  }
+});
+
+describe('sky', () => {
+  // A fixed sequence, so the plan is the same on every run.
+  const seq = () => {
+    let x = 0.123;
+    return () => (x = (x * 9301 + 0.49297) % 1);
+  };
+
+  it('twinkles one star in three, softly and slowly', () => {
+    const stars = planStars(seq());
+    expect(stars).toHaveLength(STARS);
+    const twinkling = stars.filter((s) => s.twinkle !== null);
+    expect(twinkling).toHaveLength(Math.ceil(STARS / TWINKLE_EVERY));
+    for (const s of twinkling) {
+      expect(s.twinkle).toBeGreaterThanOrEqual(TWINKLE_SECONDS[0]);
+      expect(s.twinkle).toBeLessThanOrEqual(TWINKLE_SECONDS[1]);
+    }
+    expect(css).toMatch(/0%, 100% \{ opacity: \.25; \}/);
+    expect(css).toMatch(/45% \{ opacity: \.7;/);
+  });
+
+  it('draws a few slow clouds for light mode', () => {
+    const clouds = planClouds(seq());
+    expect(clouds).toHaveLength(CLOUDS);
+    for (const c of clouds) {
+      expect(c.drift).toBeGreaterThanOrEqual(DRIFT_SECONDS[0]);
+      expect(c.drift).toBeLessThanOrEqual(DRIFT_SECONDS[1]);
+      expect(c.top).toBeGreaterThanOrEqual(0);
+      expect(c.top).toBeLessThanOrEqual(85);
+    }
+  });
+
+  it('keeps the sky still with reduced motion', () => {
+    const sky = readFileSync(new URL('../src/scripts/sky.ts', import.meta.url), 'utf8');
+    expect(sky).toMatch(/prefers-reduced-motion: reduce/);
+    expect(sky).toMatch(/twinkle && !still/);
+  });
+});
