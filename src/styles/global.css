@@ -24,7 +24,9 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 17px/1.6 Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* The system font: San Francisco on Apple devices, Segoe UI on Windows, Roboto on Android. */
+  font: 17px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-optical-sizing: auto;
 }
 /* Text blocks: no browser defaults (they follow the 17px font, off the scale). */
 p, ul, dl, figure { margin: 0; }
@@ -35,14 +37,22 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-
 
 /* Layout */
 .wrap { max-width: var(--max); margin: 0 auto; padding-inline: var(--space-5); }
-.top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; padding-block: var(--space-5); }
+.top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; padding-block: var(--space-4); }
 .brand { text-transform: uppercase; letter-spacing: .04em; font-size: .9rem; }
-nav { display: flex; gap: var(--space-4); flex-wrap: wrap; }
+nav { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 nav a { color: var(--text); text-decoration: none; font-size: .9rem; }
+/* Tap areas: menu, language and back links are at least 44px, Apple's minimum for touch.
+   The 4px side padding plus the 8px gap keep 16px between the words, as before. */
+nav a, .lang .current, .back { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding-inline: var(--space-1); }
+/* The first and last links sit flush with the column edges, as the words did before. */
+nav > :first-child { justify-content: flex-start; padding-left: 0; }
+nav > :last-child { justify-content: flex-end; padding-right: 0; }
+/* EN and ES: 44px tall and 32px wide, centered, so the slash stays close. */
+.lang > a, .lang > .current { min-width: 32px; justify-content: center; padding-inline: 0; }
 nav a:hover { color: var(--accent); }
 /* Menu and language switch at the right of the top bar. */
 .top-end { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; }
-.lang { gap: var(--space-1); font-size: .9rem; }
+.lang { gap: 0; font-size: .9rem; align-items: center; }
 .lang a { color: var(--muted); }
 .lang a:hover { color: var(--accent); }
 .lang .current { color: var(--accent); font-weight: 600; }
@@ -51,13 +61,7 @@ footer.wrap { padding-block: var(--space-8) var(--space-7); font-size: .9rem; }
 .footer { display: flex; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
 .footer nav a { color: var(--muted); }
 .footer nav a:hover { color: var(--accent); }
-/* Menu and language switch at the right of the top bar. */
-.top-end { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; }
-.lang { gap: var(--space-1); font-size: .9rem; }
-.lang a { color: var(--muted); }
-.lang a:hover { color: var(--accent); }
-.lang .current { color: var(--accent); font-weight: 600; }
-.back { color: var(--accent); text-decoration: none; font-weight: 600; }
+.back { color: var(--accent); text-decoration: none; font-weight: 600; justify-content: flex-start; padding-inline: 0; gap: var(--space-1); }
 .back:hover { text-decoration: underline; }
 
 /* Hero */
@@ -74,15 +78,19 @@ main > section:first-child:not(.hero) { padding-top: var(--space-6); }
   40% { transform: scale(0.8); background: rgba(255, 255, 255, 1); animation-timing-function: ease-out; }
   80%, 100% { transform: scale(1); background: rgba(255, 255, 255, 0); }
 }
-h1 { font-size: clamp(2.2rem, 6vw, 3.5rem); line-height: 1.1; margin: 0 0 var(--space-2); font-weight: 600; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.5rem); line-height: 1.1; margin: 0 0 var(--space-2); font-weight: 600; letter-spacing: -0.02em; }
 .accent { color: var(--accent); }
 .focus { color: var(--accent); margin-bottom: var(--space-5); }
 .lead { font-size: 1.1rem; max-width: 42rem; }
 h1 + .lead { margin-top: var(--space-4); }
 .links { list-style: none; display: flex; gap: var(--space-6); margin-top: var(--space-6); }
-.icon { display: inline-flex; color: #a0aec0; font-size: 3rem; line-height: 1; border-radius: 8px; transition: color .2s ease, transform .25s ease, filter .25s ease; }
+/* Icons lift a little on hover, with an ease that settles like a spring without bounce, and press in when touched. */
+.icon { display: inline-flex; color: var(--muted); font-size: 3rem; line-height: 1; border-radius: 8px; transition: color .2s ease, transform .35s cubic-bezier(.22, 1, .36, 1); }
 .icon svg { display: block; width: 1em; height: 1em; }
-.icon:hover, .icon:focus-visible { color: var(--accent); transform: translateY(-6px) rotate(-6deg) scale(1.08); filter: drop-shadow(0 6px 12px rgba(79, 209, 197, .35)); }
+.icon:hover, .icon:focus-visible { color: var(--accent); transform: translateY(-4px); }
+/* Press feedback: shows the moment a finger or the mouse goes down, not only on hover. */
+.icon:active { transform: translateY(-2px) scale(.92); transition-duration: .1s; }
+nav a:active, .back:active, .lang a:active { transform: scale(.97); transition: transform .1s ease-out; }
 
 /* Headings */
 h2 { font-size: 1.4rem; margin: 0 0 var(--space-4); color: var(--accent); }
@@ -135,7 +143,7 @@ p + .clips { margin-top: var(--space-4); }
 .poster figcaption { margin-top: var(--space-2); font-size: .95rem; }
 
 @media (max-width: 640px) { .two { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .icon { transition: color .2s ease; } .icon:hover, .icon:focus-visible { transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .icon { transition: color .2s ease; } .icon:hover, .icon:focus-visible, .icon:active { transform: none; } }
 
 /* Style guide pages */
 code { font: .85em ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); }

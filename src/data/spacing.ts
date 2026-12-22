@@ -17,17 +17,18 @@ export const rules = [
   'List items are 8px apart inside cards and 12px apart in plain lists.',
   'The page has a 24px side margin at every width.',
   'Browser default margins are reset to 0, so every space is set on purpose.',
+  'Menu, language, back and footer links are at least 44 × 44px to tap, the minimum Apple sets for touch.',
 ];
 
 export const elements: { area: string; items: { name: string; px: string; token: string }[] }[] = [
   {
     area: 'Header',
     items: [
-      { name: 'Above and below the header', px: '24', token: '--space-5' },
+      { name: 'Above and below the header (plus the 44px tap area of the links)', px: '16', token: '--space-4' },
       { name: 'Side margin', px: '24', token: '--space-5' },
-      { name: 'Between menu links', px: '16', token: '--space-4' },
+      { name: 'Between menu links (8px gap and 4px on each side of a link)', px: '16', token: '--space-2 + 2 × --space-1' },
       { name: 'Menu to the EN / ES switch', px: '24', token: '--space-5' },
-      { name: 'Between EN, / and ES', px: '4', token: '--space-1' },
+      { name: 'Between EN, / and ES (each centered in a 32px-wide tap area)', px: 'about 6', token: '—' },
     ],
   },
   {

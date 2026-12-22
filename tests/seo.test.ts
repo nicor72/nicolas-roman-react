@@ -186,6 +186,12 @@ describe('spacing scale', () => {
     }
     expect(offScale).toEqual([]);
   });
+
+  it('gives menu, language, back and footer links a 44px tap height and uses the system font', () => {
+    expect(css).toMatch(/nav a, \.lang \.current, \.back \{[^}]*min-height: 44px/);
+    expect(css).toMatch(/:active \{[^}]*transform/);
+    expect(css).not.toMatch(/\bInter\b/);
+  });
 });
 
 describe('navigation and guides', () => {
