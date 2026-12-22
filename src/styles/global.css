@@ -41,12 +41,12 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-
 .brand { text-transform: uppercase; letter-spacing: .04em; font-size: .9rem; }
 nav { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 nav a { color: var(--text); text-decoration: none; font-size: .9rem; }
-/* Tap areas: menu, language and back links are at least 44px, Apple's minimum for touch.
+/* Tap areas: menu, language and back links are 44px tall, Apple's minimum for touch.
    The 4px side padding plus the 8px gap keep 16px between the words, as before. */
-nav a, .lang .current, .back { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding-inline: var(--space-1); }
+nav a, .lang .current, .back { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-1); }
 /* The first and last links sit flush with the column edges, as the words did before. */
-nav > :first-child { justify-content: flex-start; padding-left: 0; }
-nav > :last-child { justify-content: flex-end; padding-right: 0; }
+nav > :first-child { padding-left: 0; }
+nav > :last-child { padding-right: 0; }
 /* EN and ES: 44px tall and 32px wide, centered, so the slash stays close. */
 .lang > a, .lang > .current { min-width: 32px; justify-content: center; padding-inline: 0; }
 nav a:hover { color: var(--accent); }

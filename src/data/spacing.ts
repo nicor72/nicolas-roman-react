@@ -17,7 +17,7 @@ export const rules = [
   'List items are 8px apart inside cards and 12px apart in plain lists.',
   'The page has a 24px side margin at every width.',
   'Browser default margins are reset to 0, so every space is set on purpose.',
-  'Menu, language, back and footer links are at least 44 × 44px to tap, the minimum Apple sets for touch.',
+  'Menu, language, back and footer links are 44px tall to tap, the minimum Apple sets for touch.',
 ];
 
 export const elements: { area: string; items: { name: string; px: string; token: string }[] }[] = [
