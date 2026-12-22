@@ -1,0 +1,15 @@
+---
+/**
+ * A sun or moon button at the right of the top bar that switches between light and dark mode.
+ * With no choice saved the page follows the device's setting; a click saves the other mode
+ * for this browser. The button is 44 × 44px to tap. src/scripts/theme.ts does the switching,
+ * started from the page script in Base.astro.
+ * <ThemeSwitch />
+ */
+import { t, langOf } from '../i18n';
+const text = t(langOf(Astro.currentLocale)).header;
+---
+<button class="theme-switch" type="button" data-to-light={text.toLight} data-to-dark={text.toDark} aria-label={text.toLight} title={text.toLight}>
+  <svg class="sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" /></svg>
+  <svg class="moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" /></svg>
+</button>

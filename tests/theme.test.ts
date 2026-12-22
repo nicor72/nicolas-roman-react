@@ -82,3 +82,34 @@ describe('sky layers', () => {
     expect(show).toBeGreaterThan(hide);
   });
 });
+
+describe('light / dark switch', async () => {
+  const { currentTheme, otherTheme, parseTheme } = await import('../src/scripts/theme');
+  const page = (path: string) => readFileSync(new URL(`../dist/${path}index.html`, import.meta.url), 'utf8');
+
+  it('follows the device until the visitor picks a mode', () => {
+    expect(currentTheme(null, true)).toBe('dark');
+    expect(currentTheme(null, false)).toBe('light');
+    expect(currentTheme('light', true)).toBe('light');
+    expect(currentTheme('dark', false)).toBe('dark');
+    expect(otherTheme('dark')).toBe('light');
+    expect(parseTheme('blue')).toBeNull();
+  });
+
+  it('uses the same light colors for the device setting and for the switch', () => {
+    const media = palette(css.slice(css.indexOf('@media (prefers-color-scheme: light)')));
+    const picked = palette(css.slice(css.indexOf(':root[data-theme="light"] {')));
+    expect(picked).toEqual(media);
+  });
+
+  it('shows a labeled 44px switch in the top bar, in English and Spanish', () => {
+    expect(page('')).toMatch(/class="theme-switch"[^>]*aria-label="Switch to light mode"/);
+    expect(page('es/')).toMatch(/class="theme-switch"[^>]*aria-label="Cambiar a modo claro"/);
+    expect(css).toMatch(/\.theme-switch \{[^}]*width: 44px; height: 44px;/);
+  });
+
+  it('applies a saved choice before the page paints', () => {
+    const head = page('').split('</head>')[0];
+    expect(head).toMatch(/localStorage\.getItem\('theme'\)/);
+  });
+});

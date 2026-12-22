@@ -18,17 +18,29 @@
 
   color-scheme: dark light;
 }
-/* Light mode follows the device's appearance setting. Every pair keeps at least 4.5:1 contrast;
-   the teal is darker here, since the dark-mode teal on a light background reads at 1.8:1. */
+/* Light mode follows the device's appearance setting, unless the visitor picked a mode with the
+   switch (data-theme on <html>). Every text color keeps at least 4.5:1 contrast on the sky and on
+   white (cards and the center of a cloud); the teal is darker here, since the dark-mode teal on a
+   light background reads at 1.8:1. */
 @media (prefers-color-scheme: light) {
-  :root {
+  :root:not([data-theme="dark"]) {
     --bg: #d6e8f5;
     --surface: #ffffff;
     --text: #1a202c;
     --muted: #4a5568;
     --accent: #0d6b63;
+    color-scheme: light;
   }
 }
+:root[data-theme="light"] {
+  --bg: #d6e8f5;
+  --surface: #ffffff;
+  --text: #1a202c;
+  --muted: #4a5568;
+  --accent: #0d6b63;
+  color-scheme: light;
+}
+:root[data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
@@ -62,7 +74,7 @@ nav > :last-child { padding-right: 0; }
 .lang > a, .lang > .current { min-width: 32px; justify-content: center; padding-inline: 0; }
 nav a:hover { color: var(--accent); }
 /* Menu and language switch at the right of the top bar. */
-.top-end { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; }
+.top-end { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
 .lang { gap: 0; font-size: .9rem; align-items: center; }
 .lang a { color: var(--muted); }
 .lang a:hover { color: var(--accent); }
@@ -72,6 +84,12 @@ footer.wrap { padding-block: var(--space-8) var(--space-7); font-size: .9rem; }
 .footer { display: flex; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
 .footer nav a { color: var(--muted); }
 .footer nav a:hover { color: var(--accent); }
+/* Light / dark switch: a 44px round button with a 20px icon. */
+.theme-switch { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; transition: color .2s ease, transform .1s ease-out; }
+.theme-switch svg { width: 20px; height: 20px; }
+.theme-switch:hover { color: var(--accent); }
+.theme-switch:active { transform: scale(.92); }
+.theme-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .back { color: var(--accent); text-decoration: none; font-weight: 600; justify-content: flex-start; padding-inline: 0; gap: var(--space-1); }
 .back:hover { text-decoration: underline; }
 
@@ -97,10 +115,18 @@ main > section:first-child:not(.hero) { padding-top: var(--space-6); }
   from { transform: translateX(-40vw); }
   to { transform: translateX(110vw); }
 }
+/* Night shows the stars, day the clouds; the sun or moon on the switch shows the mode it goes to. */
+.theme-switch .moon { display: none; }
 @media (prefers-color-scheme: light) {
-  .star { display: none; }
-  .cloud { display: block; }
+  :root:not([data-theme="dark"]) .star { display: none; }
+  :root:not([data-theme="dark"]) .cloud { display: block; }
+  :root:not([data-theme="dark"]) .theme-switch .sun { display: none; }
+  :root:not([data-theme="dark"]) .theme-switch .moon { display: block; }
 }
+:root[data-theme="light"] .star { display: none; }
+:root[data-theme="light"] .cloud { display: block; }
+:root[data-theme="light"] .theme-switch .sun { display: none; }
+:root[data-theme="light"] .theme-switch .moon { display: block; }
 h1 { font-size: clamp(2.2rem, 6vw, 3.5rem); line-height: 1.1; margin: 0 0 var(--space-2); font-weight: 600; letter-spacing: -0.02em; }
 .accent { color: var(--accent); }
 .focus { color: var(--accent); margin-bottom: var(--space-5); }

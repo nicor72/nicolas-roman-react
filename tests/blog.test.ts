@@ -78,10 +78,10 @@ describe('first post', () => {
     expect(post).toContain('id="opcional-manejar-colab-desde-claude-code"');
   });
 
-  it('ships no JavaScript other than structured data and the small inline star script', () => {
+  it('ships no JavaScript other than structured data and the two small inline scripts', () => {
     const scripts = post.match(/<script(?![^>]*application\/ld\+json)[^>]*>/g) ?? [];
-    expect(scripts).toHaveLength(1);
-    expect(scripts[0]).not.toContain('src=');
+    expect(scripts).toHaveLength(2);
+    for (const sc of scripts) expect(sc).not.toContain('src=');
   });
 
   it('shows no email address or phone number', () => {
