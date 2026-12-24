@@ -223,25 +223,38 @@ describe('navigation and guides', () => {
 });
 
 describe('Ficcionautas #1 teaser page', () => {
-  const read = (path: string) => readFileSync(new URL(`../dist/${path}index.html`, import.meta.url), 'utf8');
+  const read = (path: string) => readFileSync(new URL(`../dist/${path}`, import.meta.url), 'utf8');
+  const en = read('ficcionautas/index.html');
+  const es = read('es/ficcionautas/index.html');
+  const body = (html: string) => html.slice(html.indexOf('<body'), html.indexOf('</body>'));
 
-  it('has its own title, description and canonical in both languages', () => {
-    for (const [path, lang] of [['ficcionautas/', 'en'], ['es/ficcionautas/', 'es']]) {
-      const page = read(path);
-      expect(page, path).toMatch(new RegExp(`<html lang="${lang}`));
-      expect(page, path).toContain('<title>Ficcionautas #1 · Nicolás Román Hernández</title>');
-      expect(page, path).toMatch(/<meta name="description" content="[^"]{80,160}"/);
-      expect(page, path).toContain(`<link rel="canonical" href="https://nicolasroman.com/${path}"`);
+  it('has its own title, description, canonical and language in both languages', () => {
+    for (const [path, lang, html] of [['ficcionautas/', 'en', en], ['es/ficcionautas/', 'es', es]]) {
+      expect(html, path).toMatch(new RegExp(`<html lang="${lang}`));
+      expect(html, path).toContain('<title>Ficcionautas #1 · Nicolás Román Hernández</title>');
+      expect(html, path).toMatch(/<meta name="description" content="[^"]{80,160}"/);
+      expect(html, path).toContain(`<link rel="canonical" href="https://nicolasroman.com/${path}"`);
+      expect(html, path).toContain('<link rel="alternate" hreflang="en" href="https://nicolasroman.com/ficcionautas/"');
+      expect(html, path).toContain('<link rel="alternate" hreflang="es" href="https://nicolasroman.com/es/ficcionautas/"');
+    }
+    const sitemap = read('sitemap-0.xml');
+    expect(sitemap).toContain('<loc>https://nicolasroman.com/ficcionautas/</loc>');
+    expect(sitemap).toContain('<loc>https://nicolasroman.com/es/ficcionautas/</loc>');
+  });
+
+  it('is only the teaser: no top bar, footer, sky or visible text', () => {
+    for (const html of [en, es]) {
+      const b = body(html);
+      expect(b).toContain('<body class="bare"');
+      for (const tag of ['<header', '<footer', 'class="sky"', '<p', '<img']) expect(b).not.toContain(tag);
+      // One h1, hidden from view, so the page still has a name for screen readers.
+      expect(b.match(/<h1[\s>]/g)).toHaveLength(1);
+      expect(b).toMatch(/<h1 class="visually-hidden[^"]*"[^>]*>Ficcionautas #1<\/h1>/);
+      expect(b).toMatch(/<canvas id="teaser-canvas" width="540" height="540"/);
     }
   });
 
-  it('draws the teaser on a canvas, with no images, and labels its button in the page language', () => {
-    const en = read('ficcionautas/');
-    const es = read('es/ficcionautas/');
-    for (const page of [en, es]) {
-      expect(page).toMatch(/<canvas id="teaser-canvas" width="540" height="540"/);
-      expect(page).not.toMatch(/<img[\s>]/);
-    }
+  it('labels the teaser button in the page language', () => {
     expect(en).toContain('aria-label="Play the teaser"');
     expect(es).toContain('aria-label="Reproducir el teaser"');
   });

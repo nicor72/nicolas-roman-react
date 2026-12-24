@@ -10,7 +10,7 @@ const body = (html: string) => html.slice(html.indexOf('<body'));
 const header = (html: string) => html.slice(html.indexOf('<header'), html.indexOf('</header>'));
 
 // Pages with the same address in both languages, apart from the /es/ prefix.
-const pages = ['', 'music/', 'sound-engineer/', 'blog/', 'ficcionautas/'];
+const pages = ['', 'music/', 'sound-engineer/', 'blog/'];
 const posts = { en: 'blog/fooocus-colab-agent/', es: 'es/blog/fooocus-colab-agente/' };
 
 /** The shape of a dictionary: its keys and the length of its lists, without the texts. */
@@ -188,10 +188,7 @@ describe('star background', () => {
     for (const p of [...pages, ...pages.map((x) => `es/${x}`), posts.en, posts.es, 'styleguide/spacing/', 'styleguide/components/']) {
       const html = page(p);
       expect(html, p).toContain('<div class="sky" id="sky" aria-hidden="true"></div>');
-      // The Ficcionautas page also loads its teaser, as one bundled script of its own.
-      const scripts = (html.match(/<script(?![^>]*application\/ld\+json)[^>]*>/g) ?? []).filter(
-        (sc) => !(p.endsWith('ficcionautas/') && /src="\/_astro\/Ficcionautas\.[^"]+\.js"/.test(sc)),
-      );
+      const scripts = html.match(/<script(?![^>]*application\/ld\+json)[^>]*>/g) ?? [];
       expect(scripts, p).toHaveLength(2);
       for (const sc of scripts) expect(sc, p).not.toContain('src=');
       expect(html, p).toContain("prefers-reduced-motion: reduce");
