@@ -1,0 +1,73 @@
+---
+/** The Ficcionautas #1 teaser page, in the language of the address: /ficcionautas/ or /es/ficcionautas/. */
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Section from '../components/Section.astro';
+import { profile } from '../data/profile';
+import { t, langOf } from '../i18n';
+
+const lang = langOf(Astro.currentLocale);
+const text = t(lang).ficcionautas;
+---
+<Base title={`${text.title} · ${profile.name}`} description={text.description}>
+  <SiteHeader back />
+
+  <main>
+    <Section>
+      <h1>{text.title}<span class="accent">.</span></h1>
+      <p class="lead">{text.intro}</p>
+      <p class="muted">{text.hint}</p>
+    </Section>
+
+    <Section>
+      <div class="teaser">
+        <button id="teaser-play" aria-label={text.teaser.play} data-labels={JSON.stringify(text.teaser)}>
+          <canvas id="teaser-canvas" width="540" height="540"></canvas>
+        </button>
+      </div>
+    </Section>
+  </main>
+
+  <SiteFooter />
+</Base>
+
+<script>
+  // The teaser draws itself on the canvas; a click on it plays the animation and its sound.
+  import { initTeaser } from '../scripts/ficcionautas-teaser.js';
+  const btn = document.getElementById('teaser-play');
+  const cv = document.getElementById('teaser-canvas');
+  if (btn instanceof HTMLButtonElement && cv instanceof HTMLCanvasElement) {
+    initTeaser(cv, btn, JSON.parse(btn.dataset.labels ?? '{}'));
+  }
+</script>
+
+<style>
+  /* Black square, whatever the light / dark mode, since the teaser is painted on black. */
+  .teaser {
+    background: #000;
+    border-radius: 12px;
+    padding: 8px;
+    max-width: 640px;
+    margin-inline: auto;
+    color-scheme: dark;
+  }
+  button {
+    all: unset;
+    cursor: pointer;
+    display: block;
+    line-height: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:focus-visible {
+    outline: 2px solid #c9d4dd;
+    outline-offset: 4px;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+</style>

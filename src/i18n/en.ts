@@ -170,6 +170,22 @@ export const en = {
     updated: 'Updated',
     allPosts: '← All posts',
   },
+
+  ficcionautas: {
+    title: 'Ficcionautas #1',
+    description:
+      'Teaser for the comic Ficcionautas #1: pixel art drawn with HTML, CSS and JavaScript only, no images, with sound generated in the page.',
+    intro: 'Teaser for the comic Ficcionautas #1. It is drawn with code only (HTML, CSS and JavaScript, no images), and the sound is generated in the page.',
+    hint: 'Tap the picture to play it, with sound on. The story text is in Spanish, like the comic.',
+    // Drawn inside the teaser and read by screen readers (src/scripts/ficcionautas-teaser.js).
+    teaser: {
+      tapToPlay: 'Tap to play',
+      tapToReplay: 'Tap to replay',
+      play: 'Play the teaser',
+      playing: 'Teaser playing',
+      replay: 'Replay the teaser',
+    },
+  },
 };
 
 export type Dict = typeof en;

@@ -221,3 +221,28 @@ describe('navigation and guides', () => {
     expect(sitemap).not.toContain('styleguide');
   });
 });
+
+describe('Ficcionautas #1 teaser page', () => {
+  const read = (path: string) => readFileSync(new URL(`../dist/${path}index.html`, import.meta.url), 'utf8');
+
+  it('has its own title, description and canonical in both languages', () => {
+    for (const [path, lang] of [['ficcionautas/', 'en'], ['es/ficcionautas/', 'es']]) {
+      const page = read(path);
+      expect(page, path).toMatch(new RegExp(`<html lang="${lang}`));
+      expect(page, path).toContain('<title>Ficcionautas #1 · Nicolás Román Hernández</title>');
+      expect(page, path).toMatch(/<meta name="description" content="[^"]{80,160}"/);
+      expect(page, path).toContain(`<link rel="canonical" href="https://nicolasroman.com/${path}"`);
+    }
+  });
+
+  it('draws the teaser on a canvas, with no images, and labels its button in the page language', () => {
+    const en = read('ficcionautas/');
+    const es = read('es/ficcionautas/');
+    for (const page of [en, es]) {
+      expect(page).toMatch(/<canvas id="teaser-canvas" width="540" height="540"/);
+      expect(page).not.toMatch(/<img[\s>]/);
+    }
+    expect(en).toContain('aria-label="Play the teaser"');
+    expect(es).toContain('aria-label="Reproducir el teaser"');
+  });
+});
