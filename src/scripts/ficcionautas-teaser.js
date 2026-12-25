@@ -6,10 +6,10 @@
  *
  * @param {HTMLCanvasElement} cv  540×540 canvas.
  * @param {HTMLButtonElement} btn Button around the canvas; a click plays the teaser.
- * @param {{ tapToPlay: string, tapToReplay: string, play: string, playing: string, replay: string }} labels
+ * @param {{ startTitle: string, tapToReplay: string, play: string, playing: string, replay: string }} labels
  *   Texts drawn on the first and last frames, and the button's accessible name in each state.
  * @param {HTMLCanvasElement} [bg] Optional canvas that covers the whole window: the start screen
- *   (red glow, title, play triangle) is drawn on it edge to edge, at the same pixel size, until play.
+ *   (flashing red glow, title, play triangle) is drawn on it edge to edge, at the same pixel size, until play.
  */
 export function initTeaser(cv, btn, labels, bg) {
 // Ficcionautas #1 · teaser dibujado solo con código (sin imágenes).
@@ -630,46 +630,68 @@ const g2 = cv.getContext('2d'), img = new ImageData(out, S, S);
 let state = 'idle', ac = null, abuf = null, adata = null, t0 = 0, p0 = 0, last = -1;
 const show = () => g2.putImageData(img, 0, 0);
 function tri(cx, cy, h, col) { for (let r = 0; r < h; r++) { const w = Math.round((h - Math.abs(r - h / 2) * 2) * 0.9); fill(cx - Math.round(h * 0.35), cy - Math.round(h / 2) + r, w, 1, col); } }
+function startScreen() {
+  text(labels.startTitle, S / 2, 150, 4, WHITE);
+  tri(S / 2, 290, 66, WHITE);
+}
 function idle() {
   clear(); red(0.18);
-  text('FICCIONAUTAS #1', S / 2, 150, 4, WHITE);
-  tri(S / 2, 290, 66, WHITE);
-  text(labels.tapToPlay, S / 2, 370, 2, SEC);
+  startScreen();
   show();
   idleFull();
 }
-// The start screen across the whole window, on bg: the same red glow, stretched to the window's
-// shape, with the title, triangle and text of the square frame in the middle, at the same size.
+// The start screen across the whole window, on bg: the red glow stretched to the window's shape,
+// flashing like the opening alert, with the title and triangle of the square frame in the middle,
+// at the same size. Without motion (the system's reduce-motion setting) the glow stays still.
+const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+let full = null, flashing = false;
 function idleFull() {
   if (!bg || state !== 'idle') return;
   // bg covers the window, and is hidden (so it has no size) until drawn: measure the window.
   const vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, side = cv.getBoundingClientRect().width;
   if (!vw || !vh || !side) return;
   const k = S / side, cw = Math.max(A, Math.ceil(vw * k / 3)), ch = Math.max(A, Math.ceil(vh * k / 3));
-  const W = cw * 3, H = ch * 3, big = new Uint8ClampedArray(W * H * 4);
-  const R = 135 * Math.max(cw, ch) / A;
-  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) {
-    const ax = (X / 3) | 0, ay = (Y / 3) | 0;
-    const vig = 1 - 0.55 * clamp(((ax - cw / 2) ** 2 + (ay - ch / 2) ** 2) / R ** 2, 0, 1);
-    const lv = vig * 0.18 * 6, v = (Math.floor(lv) + (lv % 1 > dith(ax, ay) ? 1 : 0)) / 6, o = (Y * W + X) * 4;
-    big[o] = 205 * v * (Y % 3 === 2 ? 0.85 : 1); big[o + 1] = 8 * v; big[o + 2] = 12 * v; big[o + 3] = 255;
+  const W = cw * 3, H = ch * 3, R = 135 * Math.max(cw, ch) / A;
+  const vig = new Float32Array(cw * ch), dth = new Float32Array(cw * ch);
+  for (let ay = 0; ay < ch; ay++) for (let ax = 0; ax < cw; ax++) {
+    vig[ay * cw + ax] = 1 - 0.55 * clamp(((ax - cw / 2) ** 2 + (ay - ch / 2) ** 2) / R ** 2, 0, 1);
+    dth[ay * cw + ax] = dith(ax, ay);
   }
-  // Draw the title, triangle and text on black in the square buffer, then copy their pixels across.
-  clear();
-  text('FICCIONAUTAS #1', S / 2, 150, 4, WHITE);
-  tri(S / 2, 290, 66, WHITE);
-  text(labels.tapToPlay, S / 2, 370, 2, SEC);
-  const ox = Math.round((cw - A) / 2) * 3, oy = Math.round((ch - A) / 2) * 3;
+  // Draw the title and triangle on black in the square buffer, and keep their pixels to lay on top.
+  clear(); startScreen();
+  const ox = Math.round((cw - A) / 2) * 3, oy = Math.round((ch - A) / 2) * 3, ink = [];
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const i = (y * S + x) * 4;
-    if (out[i] || out[i + 1] || out[i + 2]) {
-      const o = ((y + oy) * W + x + ox) * 4;
-      big[o] = out[i]; big[o + 1] = out[i + 1]; big[o + 2] = out[i + 2];
+    if (out[i] || out[i + 1] || out[i + 2]) ink.push(((y + oy) * W + x + ox) * 4, out[i], out[i + 1], out[i + 2]);
+  }
+  full = { W, H, cw, vig, dth, ink, data: new Uint8ClampedArray(W * H * 4), ctx: null, lv: -1, t0: performance.now() };
+  bg.width = W; bg.height = H; full.ctx = bg.getContext('2d');
+  drawFull(0.18);
+  bg.hidden = false;
+  if (!calm && !flashing) { flashing = true; requestAnimationFrame(flashLoop); }
+}
+function drawFull(level) {
+  const { W, H, cw, vig, dth, ink, data } = full;
+  for (let Y = 0; Y < H; Y++) {
+    const ay = (Y / 3) | 0, row = Y % 3 === 2 ? 0.85 : 1;
+    for (let X = 0; X < W; X++) {
+      const c = ay * cw + ((X / 3) | 0), lv = vig[c] * level * 6, v = (Math.floor(lv) + (lv % 1 > dth[c] ? 1 : 0)) / 6, o = (Y * W + X) * 4;
+      data[o] = 205 * v * row; data[o + 1] = 8 * v; data[o + 2] = 12 * v; data[o + 3] = 255;
     }
   }
-  bg.width = W; bg.height = H;
-  bg.getContext('2d').putImageData(new ImageData(big, W, H), 0, 0);
-  bg.hidden = false;
+  for (let j = 0; j < ink.length; j += 4) { const o = ink[j]; data[o] = ink[j + 1]; data[o + 1] = ink[j + 2]; data[o + 2] = ink[j + 3]; }
+  full.ctx.putImageData(new ImageData(data, W, H), 0, 0);
+  full.lv = level;
+}
+// Three quick flashes, as at the start of the teaser, then a pause; the loop repeats every 2.4 s.
+function flashLoop() {
+  if (state !== 'idle' || !full) { flashing = false; return; }
+  const t = ((performance.now() - full.t0) / 1000) % 2.4;
+  let lv = 0.18;
+  for (const p of [0.1, 0.5, 0.9]) if (t >= p && t < p + 0.4) lv = Math.max(lv, Math.exp(-(t - p) / 0.12));
+  lv = Math.round(lv * 24) / 24;
+  if (lv !== full.lv) drawFull(lv);
+  requestAnimationFrame(flashLoop);
 }
 function ended() {
   render(END - 0.05);

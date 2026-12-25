@@ -176,7 +176,7 @@ export const es: Dict = {
       'Teaser de la historieta Ficcionautas #1: pixel art hecho solo con HTML, CSS y JavaScript, sin imágenes, con sonido generado en la página.',
     // Se dibujan dentro del teaser y los leen los lectores de pantalla (src/scripts/ficcionautas-teaser.js).
     teaser: {
-      tapToPlay: 'Ver urgente',
+      startTitle: 'VER URGENTE',
       tapToReplay: 'Toca para repetir',
       play: 'Reproducir el teaser',
       playing: 'Teaser en reproducción',

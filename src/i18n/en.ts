@@ -177,7 +177,7 @@ export const en = {
       'Teaser for the comic Ficcionautas #1: pixel art drawn with HTML, CSS and JavaScript only, no images, with sound generated in the page.',
     // Drawn inside the teaser and read by screen readers (src/scripts/ficcionautas-teaser.js).
     teaser: {
-      tapToPlay: 'Urgent viewing',
+      startTitle: 'URGENT VIEWING',
       tapToReplay: 'Tap to replay',
       play: 'Play the teaser',
       playing: 'Teaser playing',
