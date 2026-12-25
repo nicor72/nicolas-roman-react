@@ -8,8 +8,10 @@
  * @param {HTMLButtonElement} btn Button around the canvas; a click plays the teaser.
  * @param {{ tapToPlay: string, tapToReplay: string, play: string, playing: string, replay: string }} labels
  *   Texts drawn on the first and last frames, and the button's accessible name in each state.
+ * @param {HTMLCanvasElement} [bg] Optional canvas that covers the whole window: the start screen
+ *   (red glow, title, play triangle) is drawn on it edge to edge, at the same pixel size, until play.
  */
-export function initTeaser(cv, btn, labels) {
+export function initTeaser(cv, btn, labels, bg) {
 // Ficcionautas #1 · teaser dibujado solo con código (sin imágenes).
 // Todo se pinta en un búfer de 540×540; el arte vive en una grilla de 180×180 (cada punto = 3×3).
 const S = 540, A = 180, FPS = 30, END = 31.97;
@@ -634,6 +636,39 @@ function idle() {
   tri(S / 2, 290, 66, WHITE);
   text(labels.tapToPlay, S / 2, 370, 2, SEC);
   show();
+  idleFull();
+}
+// The start screen across the whole window, on bg: the same red glow, stretched to the window's
+// shape, with the title, triangle and text of the square frame in the middle, at the same size.
+function idleFull() {
+  if (!bg || state !== 'idle') return;
+  const box = bg.getBoundingClientRect(), side = cv.getBoundingClientRect().width;
+  if (!box.width || !box.height || !side) return;
+  const k = S / side, cw = Math.max(A, Math.ceil(box.width * k / 3)), ch = Math.max(A, Math.ceil(box.height * k / 3));
+  const W = cw * 3, H = ch * 3, big = new Uint8ClampedArray(W * H * 4);
+  const R = 135 * Math.max(cw, ch) / A;
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) {
+    const ax = (X / 3) | 0, ay = (Y / 3) | 0;
+    const vig = 1 - 0.55 * clamp(((ax - cw / 2) ** 2 + (ay - ch / 2) ** 2) / R ** 2, 0, 1);
+    const lv = vig * 0.18 * 6, v = (Math.floor(lv) + (lv % 1 > dith(ax, ay) ? 1 : 0)) / 6, o = (Y * W + X) * 4;
+    big[o] = 205 * v * (Y % 3 === 2 ? 0.85 : 1); big[o + 1] = 8 * v; big[o + 2] = 12 * v; big[o + 3] = 255;
+  }
+  // Draw the title, triangle and text on black in the square buffer, then copy their pixels across.
+  clear();
+  text('FICCIONAUTAS #1', S / 2, 150, 4, WHITE);
+  tri(S / 2, 290, 66, WHITE);
+  text(labels.tapToPlay, S / 2, 370, 2, SEC);
+  const ox = Math.round((cw - A) / 2) * 3, oy = Math.round((ch - A) / 2) * 3;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const i = (y * S + x) * 4;
+    if (out[i] || out[i + 1] || out[i + 2]) {
+      const o = ((y + oy) * W + x + ox) * 4;
+      big[o] = out[i]; big[o + 1] = out[i + 1]; big[o + 2] = out[i + 2];
+    }
+  }
+  bg.width = W; bg.height = H;
+  bg.getContext('2d').putImageData(new ImageData(big, W, H), 0, 0);
+  bg.hidden = false;
 }
 function ended() {
   render(END - 0.05);
@@ -659,11 +694,13 @@ function play() {
     t0 = ac.currentTime + 0.05; src.start(t0);
   } catch (e) { ac = null; }
   p0 = performance.now() + 50; last = -1; state = 'play';
+  if (bg) bg.hidden = true;
   btn.setAttribute('aria-label', labels.playing);
   requestAnimationFrame(loop);
 }
 btn.addEventListener('click', () => { if (state !== 'play') play(); });
 idle();
+if (bg) window.addEventListener('resize', () => { if (state === 'idle') idle(); });
 setTimeout(() => { if (!adata) adata = genAudio(24000); }, 300);
 
 }

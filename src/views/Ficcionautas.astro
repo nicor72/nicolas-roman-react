@@ -16,6 +16,8 @@ const text = t(lang).ficcionautas;
     <h1 class="visually-hidden">{text.title}</h1>
     <button id="teaser-play" aria-label={text.teaser.play} data-labels={JSON.stringify(text.teaser)}>
       <canvas id="teaser-canvas" width="540" height="540"></canvas>
+      <!-- The start screen, drawn across the whole window until the teaser plays. -->
+      <canvas id="teaser-start" class="start" hidden></canvas>
     </button>
   </main>
 </Base>
@@ -25,8 +27,9 @@ const text = t(lang).ficcionautas;
   import { initTeaser } from '../scripts/ficcionautas-teaser.js';
   const btn = document.getElementById('teaser-play');
   const cv = document.getElementById('teaser-canvas');
+  const start = document.getElementById('teaser-start');
   if (btn instanceof HTMLButtonElement && cv instanceof HTMLCanvasElement) {
-    initTeaser(cv, btn, JSON.parse(btn.dataset.labels ?? '{}'));
+    initTeaser(cv, btn, JSON.parse(btn.dataset.labels ?? '{}'), start instanceof HTMLCanvasElement ? start : undefined);
   }
 </script>
 
@@ -73,5 +76,16 @@ const text = t(lang).ficcionautas;
     aspect-ratio: 1;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
+  }
+  /* Covers the window; inside the button, so a tap anywhere on it plays the teaser. */
+  canvas.start {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  canvas.start[hidden] {
+    display: none;
   }
 </style>

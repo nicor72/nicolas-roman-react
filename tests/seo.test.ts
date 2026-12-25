@@ -258,4 +258,10 @@ describe('Ficcionautas #1 teaser page', () => {
     expect(en).toContain('aria-label="Play the teaser"');
     expect(es).toContain('aria-label="Reproducir el teaser"');
   });
+
+  it('has a start screen that covers the window, and asks to watch urgently', () => {
+    for (const html of [en, es]) expect(body(html)).toMatch(/<canvas id="teaser-start" class="start[^"]*"[^>]*hidden/);
+    expect(es).toContain('&quot;tapToPlay&quot;:&quot;Ver urgente&quot;');
+    expect(en).toContain('&quot;tapToPlay&quot;:&quot;Urgent viewing&quot;');
+  });
 });
