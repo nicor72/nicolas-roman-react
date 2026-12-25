@@ -425,7 +425,7 @@ const W3 = 30, S2 = 22;
 const CARDS = [
   layout([['POST MORTEM', 3, WHITE, 0, W3], ['OPERACIÓN «TURBIN CITY»', 3, WHITE, 0, W3 + 20], ['Programa Ficcionautas · Confidencial', 2, SEC, 0, S2], ['Antártica, 2084', 2, SEC, 0, S2]]),
   layout([['ACCIÓN INMEDIATA', 3, WHITE, 0.25, W3], ['REQUERIDA', 3, WHITE, 0.65, W3 + 20], ['Paradero desconocido.', 2, SEC, 1.15, S2], ['Se confirma una baja.', 2, SEC, 1.55, S2]]),
-  layout([['Accionables:', 3, WHITE, 0.25, W3 + 20], ['Localización y eliminación', 2, SEC, 1.0, S2], ['inmediata del sujeto.', 2, SEC, 1.0, 35],
+  layout([['Accionables:', 3, WHITE, 0.25, W3 + 20], ['Localización y eliminación', 2, SEC, 1.0, S2], ['inmediata del agente.', 2, SEC, 1.0, 35],
     ['Resguardar al mando superior.', 2, SEC, 2.0, 35], ['Activar protocolo de revisión', 2, SEC, 3.0, S2], ['de todos los agentes.', 2, SEC, 3.0, S2]]),
   layout([['Agente:', 3, WHITE, 0.25, W3], ['NEUMAN, JIMMY (37)', 3, WHITE, 0.65, W3 + 20], ['Identidad asignada: fanático religioso', 2, SEC, 1.15, S2]]),
 ];
