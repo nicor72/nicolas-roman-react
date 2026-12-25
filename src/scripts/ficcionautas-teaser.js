@@ -642,9 +642,10 @@ function idle() {
 // shape, with the title, triangle and text of the square frame in the middle, at the same size.
 function idleFull() {
   if (!bg || state !== 'idle') return;
-  const box = bg.getBoundingClientRect(), side = cv.getBoundingClientRect().width;
-  if (!box.width || !box.height || !side) return;
-  const k = S / side, cw = Math.max(A, Math.ceil(box.width * k / 3)), ch = Math.max(A, Math.ceil(box.height * k / 3));
+  // bg covers the window, and is hidden (so it has no size) until drawn: measure the window.
+  const vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, side = cv.getBoundingClientRect().width;
+  if (!vw || !vh || !side) return;
+  const k = S / side, cw = Math.max(A, Math.ceil(vw * k / 3)), ch = Math.max(A, Math.ceil(vh * k / 3));
   const W = cw * 3, H = ch * 3, big = new Uint8ClampedArray(W * H * 4);
   const R = 135 * Math.max(cw, ch) / A;
   for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) {
