@@ -16,6 +16,8 @@ interface Props {
    * blog posts pass their own, since a translation has another file name.
    */
   alternates?: Partial<Record<Lang, string>>;
+  /** A page that is only its own content on black, such as the Ficcionautas teaser: no sky and no switches. */
+  bare?: boolean;
 }
 
 // The language comes from the address: /es/… is Spanish, everything else English.
@@ -28,6 +30,7 @@ const {
   ogType = 'profile',
   ld,
   alternates = samePageIn(Astro.url.pathname),
+  bare = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const abs = (path: string) => new URL(path, Astro.site).href;
@@ -83,17 +86,23 @@ const personLd = {
     <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
     {ld && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
   </head>
-  <body>
-    <div class="sky" id="sky" aria-hidden="true"></div>
-    <slot />
-    <script>
-      // Stars at night and slow clouds by day (src/scripts/sky.ts), and the light / dark switch
-      // in the top bar (src/scripts/theme.ts). One small script, inlined into each page.
-      import { drawSky } from '../scripts/sky';
-      import { initThemeSwitch } from '../scripts/theme';
-      const sky = document.getElementById('sky');
-      if (sky) drawSky(sky);
-      document.querySelectorAll<HTMLButtonElement>('.theme-switch').forEach(initThemeSwitch);
-    </script>
+  <body class:list={{ bare }}>
+    {bare ? (
+      <slot />
+    ) : (
+      <>
+        <div class="sky" id="sky" aria-hidden="true"></div>
+        <slot />
+        <script>
+          // Stars at night and slow clouds by day (src/scripts/sky.ts), and the light / dark switch
+          // in the top bar (src/scripts/theme.ts). One small script, inlined into each page.
+          import { drawSky } from '../scripts/sky';
+          import { initThemeSwitch } from '../scripts/theme';
+          const sky = document.getElementById('sky');
+          if (sky) drawSky(sky);
+          document.querySelectorAll<HTMLButtonElement>('.theme-switch').forEach(initThemeSwitch);
+        </script>
+      </>
+    )}
   </body>
 </html>

@@ -29,7 +29,7 @@ describe('dictionaries', () => {
 
   it('keep page descriptions between 80 and 160 characters in both languages', () => {
     for (const dict of [en, es]) {
-      for (const d of [dict.site.description, dict.music.description, dict.sound.description, dict.blog.description]) {
+      for (const d of [dict.site.description, dict.music.description, dict.sound.description, dict.blog.description, dict.ficcionautas.description]) {
         expect(d.length, d).toBeGreaterThanOrEqual(80);
         expect(d.length, d).toBeLessThanOrEqual(160);
       }
