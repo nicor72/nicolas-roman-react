@@ -569,56 +569,85 @@ function render(t) {
   return out;
 }
 
-// ---------- sonido sintetizado (Web Audio) ----------
+// ---------- sonido: versión 8 bits (chiptune) del audio v16 ----------
+// The song, analysed from the audio v16 file: 160 BPM in C. A C / Db vamp (two bars each), a
+// chromatic fall from B to Gb with a chord a bar, a stop on F, a fall from E to Db, and a drop on
+// C7. Here it is squeezed from about 51 s into the teaser's 32 s, at the same tempo, so that the
+// drop lands on the title: the bars start at 0.97 s, the vamp covers the report cards, the falls
+// run over the eyes, and the drop starts with "FICCIONAUTAS #1" at 24.97 s. Sounds of an 8-bit
+// console: two pulse waves for the chords, a stepped triangle for the bass, a noise channel for
+// the drums, the three alarm blips and the static of the flash cuts.
 function genAudio(sr) {
-  const n = Math.ceil(END * sr), au = new Float32Array(n), R = rng(7);
-  const add = (t0, arr, g = 1) => { const i0 = Math.round(t0 * sr); for (let i = 0; i < arr.length && i0 + i < n; i++) au[i0 + i] += arr[i] * g; };
-  const norm = (arr, db) => { let m = 0; for (const v of arr) m = Math.max(m, Math.abs(v)); const g = 10 ** (db / 20) / (m || 1); return arr.map(v => v * g); };
-  const beep = () => { const L = Math.round(0.22 * sr), b = new Float32Array(L); for (let i = 0; i < L; i++) { const k = i / sr, f = k < 0.11 ? 880 : 660; b[i] = (Math.sign(Math.sin(2 * Math.PI * f * k)) * 0.5 + Math.sin(2 * Math.PI * 440 * k) * 0.3) * clamp(k / 0.004, 0, 1) * clamp((0.22 - k) / 0.02, 0, 1); } return norm(b, -14); };
-  for (const p of [0.1, 0.5, 0.9]) add(p, beep());
-  // dron grave de las tarjetas y del final
-  const drone = (t0, t1, lvl) => {
-    const L = Math.round((t1 - t0) * sr), d = new Float32Array(L); let acc = 0;
-    for (let i = 0; i < L; i++) {
-      const t = i / sr;
-      acc += 0.02 * ((R() * 2 - 1) * 1.7 - acc);
-      d[i] = (Math.sin(2 * Math.PI * 55 * t) * 0.6 + Math.sin(2 * Math.PI * 55.4 * t) * 0.35 + Math.sin(2 * Math.PI * 110.2 * t + 0.7) * 0.18 + Math.sin(2 * Math.PI * 82.4 * t) * 0.08 + acc * 0.9)
-        * (1 + 0.08 * Math.sin(2 * Math.PI * 0.13 * t)) / 1.25 * lvl(t0 + t);
+  const n = Math.ceil(END * sr), au = new Float32Array(n);
+  const BPM = 160, BEAT = 60 / BPM, BAR = 4 * BEAT, SIX = BEAT / 4, T0 = 0.97, DROP = T0 + 16 * BAR;
+  const hz = m => 440 * 2 ** ((m - 69) / 12);
+  // One note on one channel: pulse (duty), triangle or noise, with a short attack and a decay.
+  function note(kind, t, dur, midi, vol, opts = {}) {
+    const i0 = Math.max(0, Math.round(t * sr)), L = Math.round(dur * sr), f = midi ? hz(midi) : 0;
+    const duty = opts.duty ?? 0.25, decay = opts.decay ?? 0, rel = Math.min(0.012, dur / 3);
+    let ph = 0, lfsr = 1, hold = 0, nv = 1, per = opts.noisePeriod ?? 1;
+    for (let i = 0; i < L && i0 + i < n; i++) {
+      const k = i / sr;
+      let v;
+      if (kind === 'pulse') { ph = (ph + f / sr) % 1; v = ph < duty ? 1 : -1; }
+      else if (kind === 'tri') { ph = (ph + f / sr) % 1; v = (Math.floor(Math.abs(ph * 2 - 1) * 16) / 7.5) - 1; }
+      else {
+        if (--hold <= 0) { hold = per; const bit = (lfsr ^ (lfsr >> 1)) & 1; lfsr = (lfsr >> 1) | (bit << 14); nv = lfsr & 1 ? 1 : -1; }
+        v = nv;
+      }
+      let env = Math.min(1, k / 0.003) * Math.min(1, (dur - k) / rel);
+      if (decay) env *= Math.exp(-k / decay);
+      au[i0 + i] += v * env * vol;
     }
-    add(t0, d);
-  };
-  const db = v => 10 ** (v / 20);
-  const flashes = [[3.05, 3.55], [7.75, 8.25], [13.85, 14.35]];
-  drone(1.25, 18.65, t => {
-    let l = db(-30) + (db(-24) - db(-30)) * (clamp((t - 3.45) / 0.4, 0, 1) - clamp((t - 13.75) / 0.4, 0, 1));
-    l *= clamp((t - 1.25) / 0.6, 0, 1) * clamp(1 - (t - 17.85) / 0.8, 0, 1);
-    for (const [a, b] of flashes) if (t > a - 0.012 && t < b + 0.012) l *= clamp(Math.min(Math.abs(t - a), Math.abs(t - b)) / 0.012, 0, 1) * (t > a && t < b ? 0 : 1);
-    return l;
-  });
-  drone(18.65, 23.97, t => (db(-30) + (db(-22) - db(-30)) * clamp((t - 19.15) / 1.75, 0, 1)) * clamp((t - 18.85) / 0.8, 0, 1) * clamp((23.97 - t) / 0.8, 0, 1));
-  // clic seco al aparecer cada línea
-  const click = () => { const L = Math.round(0.035 * sr), c = new Float32Array(L); let prev = 0; for (let i = 0; i < L; i++) { const k = i / sr, nz = (R() * 2 - 1) * Math.exp(-k / 0.0012); c[i] = (nz - prev) * 0.6 + Math.sin(2 * Math.PI * 1650 * k) * Math.exp(-k / 0.004) * 0.5 + Math.sin(2 * Math.PI * 180 * k) * Math.exp(-k / 0.006) * 0.35; prev = nz; } return norm(c, -11); };
-  for (const tc of [1.25, 3.80, 4.20, 4.70, 5.10, 8.50, 9.25, 10.25, 11.25, 14.60, 15.00, 15.50]) add(tc, click());
-  // estática que tartamudea + golpe grave en cada flashazo
-  const burst = () => {
-    const L = Math.round(0.5 * sr), s = new Float32Array(L); let prev = 0;
-    for (let i = 0; i < L; i++) {
-      const k = i / sr, on = k > 2 / 30 && k < 13 / 30, nz = R() * 2 - 1;
-      const st = on ? (nz - prev) * (1 + 0.6 * Math.sign(Math.sin(2 * Math.PI * 31 * k))) / 1.6 * db(-20) : 0;
-      const th = k > 2 / 30 ? Math.sin(2 * Math.PI * 50 * k) * Math.exp(-(k - 2 / 30) / 0.12) * db(-12) : 0;
-      s[i] = st + th; prev = nz;
-    }
-    return s;
-  };
-  for (const [a] of flashes) add(a, burst());
-  // final: estática en los cortes y golpe sordo cuando quedan los lentes
-  for (const [tc, dbv, len] of [[19.63, -15, 0.18], [20.83, -15, 0.18], [21.47, -21, 0.07], [21.90, -14, 0.2], [22.60, -21, 0.07], [23.07, -21, 0.07]]) { const L = Math.round(len * sr), s = new Float32Array(L); let prev = 0; for (let i = 0; i < L; i++) { const k = i / sr, nz = R() * 2 - 1; s[i] = (nz - prev) * (1 + 0.6 * Math.sign(Math.sin(2 * Math.PI * 31 * k))) / 1.6 * Math.exp(-k / 0.08) * db(dbv); prev = nz; } add(tc, s); }
-  { const L = Math.round(0.6 * sr), s = new Float32Array(L); for (let i = 0; i < L; i++) { const k = i / sr; s[i] = Math.sin(2 * Math.PI * 48 * k) * Math.exp(-k / 0.18) + 0.4 * Math.sin(2 * Math.PI * 96 * k) * Math.exp(-k / 0.06); } add(20.9, norm(s, -9)); }
-  { // exhalación: soplo de ruido grave que crece con la bocanada
-    const L = Math.round(1.6 * sr), s = new Float32Array(L); let acc = 0;
-    for (let i = 0; i < L; i++) { const k = i / sr; acc += 0.06 * ((R() * 2 - 1) - acc); s[i] = acc * clamp(k / 0.25, 0, 1) * Math.exp(-Math.max(0, k - 0.3) / 0.6); }
-    add(21.97, norm(s, -22));
   }
+  // The alarm before the music: three blips with the three red flashes.
+  for (const p of [0.1, 0.5, 0.9]) { note('pulse', p, 0.11, 84, 0.16, { duty: 0.5 }); note('pulse', p + 0.11, 0.11, 79, 0.16, { duty: 0.5 }); }
+  // Chords, one per stretch of time: [start beat, length in beats, root midi, seventh?]
+  const C = 60, Db = 61, chords = [];
+  for (let b = 0; b < 12; b++) chords.push([b * 4, 4, (b % 4) < 2 ? C : Db]);
+  [71, 70, 69, 68, 67, 66].forEach((r, i) => chords.push([48 + i * 2, 2, r - 12]));
+  chords.push([60, 2, 65 - 12]);
+  [64, 63, 62, 61].forEach((r, i) => chords.push([62 + i * 0.5, 0.5, r - 12]));
+  for (let b = 0; b < 4; b++) chords.push([64 + b * 4, 4, C, true]);
+  // Rhythm of the chord stabs and bass, in sixteenths of a bar (measured on the audio): the bass
+  // and kick play 3-3-2 (0, 3, 6 / 8, 11, 14); the stabs hit 0, 4, 6, 8, 11 and 14.
+  const BASS = [0, 3, 6, 8, 11, 14], STAB = [0, 4, 6, 8, 11, 14];
+  for (const [b0, len, root, seventh] of chords) {
+    const t = T0 + b0 * BEAT, end = t + len * BEAT, drop = t >= DROP - 1e-6;
+    const fast = len < 1;
+    for (let s = 0; s < Math.round(len * 4); s++) {
+      const pos = Math.round((t - T0) / SIX + s) % 16, at = t + s * SIX;
+      if (at >= END - 0.05) break;
+      if (fast ? s === 0 : STAB.includes(pos)) {
+        const d = Math.min(SIX * 1.6, end - at);
+        note('pulse', at, d, root, 0.07, { duty: 0.25 });
+        note('pulse', at, d, root + 7, 0.06, { duty: 0.25 });
+        if (seventh) note('pulse', at, d, root + 10, 0.04, { duty: 0.125 });
+      }
+      if (fast ? s === 0 : BASS.includes(pos)) {
+        // On the drop the fifth jumps an octave on the off-hits of the bass.
+        const m = drop && (pos === 3 || pos === 11) ? root - 12 + 7 : drop && pos === 14 ? root + 7 : root - 12;
+        note('tri', at, Math.min(SIX * 2.5, end - at), m, 0.22);
+        note('noise', at, 0.06, 0, drop ? 0.16 : 0.1, { decay: 0.02, noisePeriod: 12 });
+      }
+      // Hi-hats on the offbeat eighths, a snare on 2 and 4 in the drop.
+      if (pos % 2 === 0 && pos % 4 === 2) note('noise', at, 0.03, 0, 0.035, { decay: 0.012, noisePeriod: 1 });
+      if (drop && (pos === 4 || pos === 12)) note('noise', at, 0.14, 0, 0.12, { decay: 0.05, noisePeriod: 3 });
+    }
+  }
+  // An inner voice that climbs D, Eb, E to F across each C-C-Db-Db round of the vamp.
+  for (let r = 0; r < 3; r++) {
+    const b = T0 + r * 4 * BAR;
+    [[2, 2, 62], [4, 2, 63], [6, 2, 64], [8, 8, 65]].forEach(([s, l, m]) => note('pulse', b + s * BEAT, l * BEAT - 0.02, m, 0.035, { duty: 0.125 }));
+  }
+  // The last C7 chord rings out to the end.
+  const last = T0 + 80 * BEAT;
+  note('pulse', last, END - last, C, 0.07, { duty: 0.25, decay: 0.5 });
+  note('pulse', last, END - last, C + 7, 0.06, { duty: 0.25, decay: 0.5 });
+  note('pulse', last, END - last, C + 10, 0.04, { duty: 0.125, decay: 0.5 });
+  note('tri', last, END - last, C - 12, 0.22, { decay: 0.6 });
+  // Static on the noise channel during the three flash cuts.
+  for (const [a, b] of [[3.05, 3.55], [7.75, 8.25], [13.85, 14.35]]) note('noise', a + 0.06, b - a - 0.08, 0, 0.09, { noisePeriod: 2 });
   for (let i = 0; i < n; i++) au[i] = clamp(au[i], -1, 1);
   return au;
 }
