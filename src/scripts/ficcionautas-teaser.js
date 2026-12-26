@@ -731,12 +731,32 @@ const now = () => (ac && ac.state === 'running' && ac.currentTime > t0 - 0.06) ?
 function loop() {
   if (state !== 'play') return;
   const t = Math.max(0, now());
-  if (t >= END) { state = 'end'; ended(); return; }
+  if (t >= END) { state = 'end'; if (hush) hush.pause(); ended(); return; }
   const fi = Math.floor(t * FPS);
   if (fi !== last) { last = fi; render(t); show(); }
   requestAnimationFrame(loop);
 }
+// On iPhone, Web Audio stays mute while the ring / silent switch is on silent. Two things, both
+// started inside the tap, make it play like media: the audio session type where Safari offers
+// it, and otherwise a silent <audio> loop (made here, no file), which switches the phone to
+// media playback for the page.
+let hush = null;
+function mediaMode() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  try {
+    if (!hush) {
+      const L = 4000, b = new Uint8Array(44 + L * 2), v = new DataView(b.buffer), w = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+      w(0, 'RIFF'); v.setUint32(4, 36 + L * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, L * 2, true);
+      let bin = ''; for (let i = 0; i < b.length; i++) bin += String.fromCharCode(b[i]);
+      hush = new Audio('data:audio/wav;base64,' + btoa(bin));
+      hush.loop = true; hush.setAttribute('playsinline', '');
+    }
+    const p = hush.play(); if (p && p.catch) p.catch(() => {});
+  } catch (e) { hush = null; }
+}
 function play() {
+  mediaMode();
   try {
     if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; ac = new AC(); }
     if (ac.state !== 'running') ac.resume().catch(() => {});
