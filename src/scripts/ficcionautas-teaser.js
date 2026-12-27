@@ -669,14 +669,37 @@ const SPK = {
 };
 let sound = !soundBtn, spk = null;
 function startScreen() {
-  if (!soundBtn) { text(labels.startTitle, S / 2, 150, 4, WHITE); tri(S / 2, 290, 66, WHITE); return; }
-  const s = 4, tw = textW(labels.startTitle, s), iw = 10 * s, gap = 5 * s, x0 = Math.round(S / 2 - (tw + gap + iw) / 2);
-  text(labels.startTitle, x0 + tw / 2, 150, s, WHITE);
-  const ix = x0 + tw + gap, iy = 150 + 2 * s;
-  (sound ? SPK.on : SPK.off).forEach((row, ry) => [...row].forEach((c, rx) => { if (c === '#') fill(ix + rx * s, iy + ry * s, s, s, WHITE); }));
-  spk = { x: ix, y: iy, w: iw, h: 7 * s };
+  text(labels.startTitle, S / 2, 150, 4, WHITE);
   tri(S / 2, 290, 66, WHITE);
+  if (!soundBtn) return;
+  // The speaker, smaller than the title, centred under the play triangle.
+  const s = 3, iw = 10 * s, ih = 7 * s, ix = Math.round(S / 2 - iw / 2), iy = 348;
+  (sound ? SPK.on : SPK.off).forEach((row, ry) => [...row].forEach((c, rx) => { if (c === '#') fill(ix + rx * s, iy + ry * s, s, s, WHITE); }));
+  spk = { x: ix, y: iy, w: iw, h: ih };
 }
+// With the sound on at the start screen, the alarm of the opening (two blips, «tu-cut», with each
+// of the three red flashes) plays in a loop in time with the flashing, until the teaser starts.
+let alarm = null;
+function alarmBuffer(sr) {
+  const L = Math.round(2.4 * sr), b = new Float32Array(L);
+  for (const p of [0.1, 0.5, 0.9]) for (const [d, m] of [[0, 84], [0.11, 79]]) {
+    const f = 440 * 2 ** ((m - 69) / 12), i0 = Math.round((p + d) * sr), n = Math.round(0.11 * sr);
+    for (let i = 0; i < n; i++) { const k = i / sr; b[i0 + i] += ((f * k) % 1 < 0.5 ? 1 : -1) * 0.16 * Math.min(1, k / 0.003, (0.11 - k) / 0.012); }
+  }
+  return b;
+}
+function startAlarm() {
+  try {
+    mediaMode();
+    if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; ac = new AC(); }
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+    const data = alarmBuffer(24000), buf = ac.createBuffer(1, data.length, 24000);
+    buf.getChannelData(0).set(data);
+    alarm = ac.createBufferSource(); alarm.buffer = buf; alarm.loop = true; alarm.connect(ac.destination);
+    alarm.start();
+  } catch (e) { alarm = null; }
+}
+function stopAlarm() { if (alarm) { try { alarm.stop(); } catch (e) {} alarm = null; } }
 function idle() {
   clear(); red(0.18);
   startScreen();
@@ -778,6 +801,7 @@ function mediaMode() {
 }
 function play() {
   if (soundBtn) soundBtn.hidden = true;
+  stopAlarm();
   if (sound) try {
     mediaMode();
     if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; ac = new AC(); }
@@ -798,7 +822,12 @@ if (soundBtn) {
   soundBtn.addEventListener('click', () => {
     sound = !sound;
     soundBtn.setAttribute('aria-pressed', String(sound));
-    if (state === 'idle') idle();
+    if (state !== 'idle') return;
+    stopAlarm();
+    if (!sound && hush) hush.pause();
+    // Redrawing restarts the flash cycle, so the alarm loop starts with it, in time.
+    idle();
+    if (sound) startAlarm();
   });
 }
 idle();
