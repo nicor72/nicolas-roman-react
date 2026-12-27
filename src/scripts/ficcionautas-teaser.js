@@ -584,7 +584,8 @@ function render(t) {
 // run over the eyes, and the drop starts with "FICCIONAUTAS #1" at 24.97 s. Sounds of an 8-bit
 // console: two pulse waves for the chords, a stepped triangle for the bass, a noise channel for
 // the drums, the three alarm blips and the static of the flash cuts.
-function genAudio(sr) {
+// With bed set, the music alone: no alarm blips and no static (the loop a card plays while it waits).
+function genAudio(sr, bed = false) {
   const n = Math.ceil(END * sr), au = new Float32Array(n);
   const BPM = 160, BEAT = 60 / BPM, BAR = 4 * BEAT, SIX = BEAT / 4, T0 = 0.97, DROP = T0 + 16 * BAR;
   const hz = m => 440 * 2 ** ((m - 69) / 12);
@@ -608,7 +609,7 @@ function genAudio(sr) {
     }
   }
   // The alarm before the music: three blips with the three red flashes.
-  for (const p of [0.1, 0.5, 0.9]) { note('pulse', p, 0.11, 84, 0.16, { duty: 0.5 }); note('pulse', p + 0.11, 0.11, 79, 0.16, { duty: 0.5 }); }
+  if (!bed) for (const p of [0.1, 0.5, 0.9]) { note('pulse', p, 0.11, 84, 0.16, { duty: 0.5 }); note('pulse', p + 0.11, 0.11, 79, 0.16, { duty: 0.5 }); }
   // Chords, one per stretch of time: [start beat, length in beats, root midi, seventh?]
   const C = 60, Db = 61, chords = [];
   for (let b = 0; b < 12; b++) chords.push([b * 4, 4, (b % 4) < 2 ? C : Db]);
@@ -654,7 +655,7 @@ function genAudio(sr) {
   note('pulse', last, END - last, C + 10, 0.04, { duty: 0.125, decay: 0.5 });
   note('tri', last, END - last, C - 12, 0.22, { decay: 0.6 });
   // Static on the noise channel during the three flash cuts.
-  for (const [a, b] of [[3.05, 3.55], [7.75, 8.25], [13.85, 14.35]]) note('noise', a + 0.06, b - a - 0.08, 0, 0.09, { noisePeriod: 2 });
+  if (!bed) for (const [a, b] of [[3.05, 3.55], [7.75, 8.25], [13.85, 14.35]]) note('noise', a + 0.06, b - a - 0.08, 0, 0.09, { noisePeriod: 2 });
   for (let i = 0; i < n; i++) au[i] = clamp(au[i], -1, 1);
   return au;
 }
@@ -798,8 +799,11 @@ function ended() {
 }
 // The music is one buffer; it starts at any point of the teaser, so it can follow a "next" or a
 // sound switched on halfway. Without it the clock is the page's own.
-let music = null;
-const now = () => (music && ac && ac.state === 'running' && ac.currentTime > t0 - 0.06) ? ac.currentTime - t0 : (performance.now() - p0) / 1000;
+let music = null, held = null, bedBuf = null, prevT = 0;
+// Each report card waits for "next" once its text is all on screen: the teaser holds still just
+// before the card ends (before the last card starts to fade).
+const holdTime = g => (g[3] === 3 ? 17.85 : g[1]) - 0.02;
+const now = () => held !== null ? held : (music && ac && ac.state === 'running' && ac.currentTime > t0 - 0.06) ? ac.currentTime - t0 : (performance.now() - p0) / 1000;
 function startMusic(at) {
   stopMusic();
   try {
@@ -813,17 +817,39 @@ function startMusic(at) {
   } catch (e) { music = null; }
 }
 function stopMusic() { if (music) { try { music.stop(); } catch (e) {} music = null; } }
+// While a card waits, the music keeps going around one round of the C / Db vamp (four bars, 6 s,
+// which repeats itself from 0.97 s to 18.97 s), taken from the music alone without the static.
+// The round is the one that ends where the teaser stopped, or starts there for the first card,
+// so the loop carries on from the same point of the song.
+function holdMusic(h) {
+  stopMusic();
+  try {
+    mediaMode();
+    if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; ac = new AC(); }
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+    if (!bedBuf) { const d = genAudio(24000, true); bedBuf = ac.createBuffer(1, d.length, 24000); bedBuf.getChannelData(0).set(d); }
+    const ls = h >= 0.97 + 6 ? h - 6 : h;
+    music = ac.createBufferSource(); music.buffer = bedBuf; music.loop = true; music.loopStart = ls; music.loopEnd = ls + 6;
+    music.connect(ac.destination); music.start(ac.currentTime + 0.02, h);
+  } catch (e) { music = null; }
+}
 // Go on from teaser time t: the page clock, and the music when it is on.
 function seek(t) {
-  p0 = performance.now() - t * 1000; last = -1;
-  if (music) startMusic(t);
+  held = null; prevT = t; p0 = performance.now() - t * 1000; last = -1;
+  if (sound) startMusic(t); else stopMusic();
 }
 function loop() {
   if (state !== 'play') return;
   const t = Math.max(0, now());
   if (t >= END) { state = 'end'; stopMusic(); if (hush) hush.pause(); if (nextBtn) nextBtn.hidden = true; ended(); return; }
-  const fi = Math.floor(t * FPS);
-  if (fi !== last) { last = fi; render(t); overlay(t); show(); }
+  // Stop at a card's hold point when this frame reaches or passes it, even after a slow frame.
+  if (nextBtn && held === null) {
+    const g = SEG.find(x => x[2] === 'card' && prevT < holdTime(x) && t >= holdTime(x));
+    if (g) { held = holdTime(g); if (sound) holdMusic(held); }
+  }
+  prevT = held !== null ? held : t;
+  const fi = Math.floor(now() * FPS);
+  if (fi !== last) { last = fi; render(now()); overlay(now()); show(); }
   requestAnimationFrame(loop);
 }
 // On iPhone, Web Audio stays mute while the ring / silent switch is on silent. Two things, both
@@ -847,6 +873,7 @@ function mediaMode() {
 }
 function play() {
   stopAlarm();
+  held = null; prevT = 0;
   if (sound) startMusic(0);
   p0 = performance.now() + 50; last = -1; state = 'play';
   if (bg) bg.hidden = true;
@@ -863,7 +890,8 @@ if (soundBtn) {
       // Turn the music off or on where the teaser is now, and redraw the speaker.
       const t = Math.max(0, now());
       p0 = performance.now() - t * 1000;
-      if (sound) startMusic(t); else { stopMusic(); if (hush) hush.pause(); }
+      if (!sound) { stopMusic(); if (hush) hush.pause(); }
+      else if (held !== null) holdMusic(held); else startMusic(t);
       last = -1;
       return;
     }
