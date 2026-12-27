@@ -19,6 +19,8 @@ const text = t(lang).ficcionautas;
       <!-- The start screen, drawn across the whole window until the teaser plays. -->
       <canvas id="teaser-start" class="start" hidden></canvas>
     </button>
+    <!-- Sound on / off, laid over the speaker drawn beside the title; off until turned on. -->
+    <button id="teaser-sound" class="sound" type="button" aria-label={text.teaser.sound} aria-pressed="false" hidden></button>
   </main>
 </Base>
 
@@ -28,8 +30,15 @@ const text = t(lang).ficcionautas;
   const btn = document.getElementById('teaser-play');
   const cv = document.getElementById('teaser-canvas');
   const start = document.getElementById('teaser-start');
+  const sound = document.getElementById('teaser-sound');
   if (btn instanceof HTMLButtonElement && cv instanceof HTMLCanvasElement) {
-    initTeaser(cv, btn, JSON.parse(btn.dataset.labels ?? '{}'), start instanceof HTMLCanvasElement ? start : undefined);
+    initTeaser(
+      cv,
+      btn,
+      JSON.parse(btn.dataset.labels ?? '{}'),
+      start instanceof HTMLCanvasElement ? start : undefined,
+      sound instanceof HTMLButtonElement ? sound : undefined,
+    );
   }
 </script>
 
@@ -86,6 +95,15 @@ const text = t(lang).ficcionautas;
     aspect-ratio: auto;
   }
   canvas.start[hidden] {
+    display: none;
+  }
+  /* Invisible: the speaker itself is drawn on the start screen, under this button. */
+  button.sound {
+    position: fixed;
+    z-index: 1;
+    border-radius: 8px;
+  }
+  button.sound[hidden] {
     display: none;
   }
 </style>

@@ -10,8 +10,11 @@
  *   Texts drawn on the first and last frames, and the button's accessible name in each state.
  * @param {HTMLCanvasElement} [bg] Optional canvas that covers the whole window: the start screen
  *   (flashing red glow, title, play triangle) is drawn on it edge to edge, at the same pixel size, until play.
+ * @param {HTMLButtonElement} [soundBtn] Optional sound on / off switch. With it, a speaker is drawn
+ *   beside the title on the start screen and the button is laid over it; the sound starts off.
+ *   Without it, the teaser always plays with sound.
  */
-export function initTeaser(cv, btn, labels, bg) {
+export function initTeaser(cv, btn, labels, bg, soundBtn) {
 // Ficcionautas #1 · teaser dibujado solo con código (sin imágenes).
 // Todo se pinta en un búfer de 540×540; el arte vive en una grilla de 180×180 (cada punto = 3×3).
 const S = 540, A = 180, FPS = 30, END = 31.97;
@@ -659,8 +662,19 @@ const g2 = cv.getContext('2d'), img = new ImageData(out, S, S);
 let state = 'idle', ac = null, abuf = null, adata = null, t0 = 0, p0 = 0, last = -1;
 const show = () => g2.putImageData(img, 0, 0);
 function tri(cx, cy, h, col) { for (let r = 0; r < h; r++) { const w = Math.round((h - Math.abs(r - h / 2) * 2) * 0.9); fill(cx - Math.round(h * 0.35), cy - Math.round(h / 2) + r, w, 1, col); } }
+// The speaker beside the title, 10×7 cells: with sound waves when on, with a cross when off.
+const SPK = {
+  on: ['...#....#.', '..##..#..#', '####...#.#', '####...#.#', '####...#.#', '..##..#..#', '...#....#.'],
+  off: ['...#......', '..##.#...#', '####..#.#.', '####...#..', '####..#.#.', '..##.#...#', '...#......'],
+};
+let sound = !soundBtn, spk = null;
 function startScreen() {
-  text(labels.startTitle, S / 2, 150, 4, WHITE);
+  if (!soundBtn) { text(labels.startTitle, S / 2, 150, 4, WHITE); tri(S / 2, 290, 66, WHITE); return; }
+  const s = 4, tw = textW(labels.startTitle, s), iw = 10 * s, gap = 5 * s, x0 = Math.round(S / 2 - (tw + gap + iw) / 2);
+  text(labels.startTitle, x0 + tw / 2, 150, s, WHITE);
+  const ix = x0 + tw + gap, iy = 150 + 2 * s;
+  (sound ? SPK.on : SPK.off).forEach((row, ry) => [...row].forEach((c, rx) => { if (c === '#') fill(ix + rx * s, iy + ry * s, s, s, WHITE); }));
+  spk = { x: ix, y: iy, w: iw, h: 7 * s };
   tri(S / 2, 290, 66, WHITE);
 }
 function idle() {
@@ -697,6 +711,13 @@ function idleFull() {
   bg.width = W; bg.height = H; full.ctx = bg.getContext('2d');
   drawFull(0.18);
   bg.hidden = false;
+  if (soundBtn && spk) {
+    // Lay the switch over the drawn speaker, at least 44 px square so it is easy to tap.
+    const sx = vw / W, sy = vh / H, cx = (spk.x + ox + spk.w / 2) * sx, cy = (spk.y + oy + spk.h / 2) * sy;
+    const w = Math.max(44, spk.w * sx + 16), h = Math.max(44, spk.h * sy + 16);
+    Object.assign(soundBtn.style, { left: `${cx - w / 2}px`, top: `${cy - h / 2}px`, width: `${w}px`, height: `${h}px` });
+    soundBtn.hidden = false;
+  }
   if (!calm && !flashing) { flashing = true; requestAnimationFrame(flashLoop); }
 }
 function drawFull(level) {
@@ -756,8 +777,9 @@ function mediaMode() {
   } catch (e) { hush = null; }
 }
 function play() {
-  mediaMode();
-  try {
+  if (soundBtn) soundBtn.hidden = true;
+  if (sound) try {
+    mediaMode();
     if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; ac = new AC(); }
     if (ac.state !== 'running') ac.resume().catch(() => {});
     if (!adata) adata = genAudio(24000);
@@ -771,6 +793,14 @@ function play() {
   requestAnimationFrame(loop);
 }
 btn.addEventListener('click', () => { if (state !== 'play') play(); });
+if (soundBtn) {
+  soundBtn.setAttribute('aria-pressed', 'false');
+  soundBtn.addEventListener('click', () => {
+    sound = !sound;
+    soundBtn.setAttribute('aria-pressed', String(sound));
+    if (state === 'idle') idle();
+  });
+}
 idle();
 if (bg) window.addEventListener('resize', () => { if (state === 'idle') idle(); });
 setTimeout(() => { if (!adata) adata = genAudio(24000); }, 300);
