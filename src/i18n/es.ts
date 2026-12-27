@@ -182,6 +182,7 @@ export const es: Dict = {
       playing: 'Teaser en reproducción',
       replay: 'Repetir el teaser',
       sound: 'Sonido',
+      next: 'Siguiente',
     },
   },
 };

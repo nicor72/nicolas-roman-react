@@ -264,6 +264,11 @@ describe('Ficcionautas #1 teaser page', () => {
     expect(es).toMatch(/<button id="teaser-sound" class="sound[^"]*" type="button" aria-label="Sonido" aria-pressed="false" hidden/);
   });
 
+  it('has a next button, hidden until a report card shows, named in the page language', () => {
+    expect(en).toMatch(/<button id="teaser-next" class="sound[^"]*" type="button" aria-label="Next" hidden/);
+    expect(es).toMatch(/<button id="teaser-next" class="sound[^"]*" type="button" aria-label="Siguiente" hidden/);
+  });
+
   it('has a start screen that covers the window, titled to watch urgently', () => {
     for (const html of [en, es]) expect(body(html)).toMatch(/<canvas id="teaser-start" class="start[^"]*"[^>]*hidden/);
     expect(es).toContain('&quot;startTitle&quot;:&quot;VER URGENTE&quot;');

@@ -12,9 +12,13 @@
  *   (flashing red glow, title, play triangle) is drawn on it edge to edge, at the same pixel size, until play.
  * @param {HTMLButtonElement} [soundBtn] Optional sound on / off switch. With it, a speaker is drawn
  *   beside the title on the start screen and the button is laid over it; the sound starts off.
- *   Without it, the teaser always plays with sound.
+ *   Without it, the teaser always plays with sound. While the teaser plays it stays, smaller, at
+ *   the bottom of the frame, to turn the sound off and on at any point.
+ * @param {HTMLButtonElement} [nextBtn] Optional "next" button. On each report card a double
+ *   triangle is drawn under the text, with this button over it; it ends the card early, and the
+ *   teaser goes on from what follows it (the flash, or the eyes after the last card).
  */
-export function initTeaser(cv, btn, labels, bg, soundBtn) {
+export function initTeaser(cv, btn, labels, bg, soundBtn, nextBtn) {
 // Ficcionautas #1 · teaser dibujado solo con código (sin imágenes).
 // Todo se pinta en un búfer de 540×540; el arte vive en una grilla de 180×180 (cada punto = 3×3).
 const S = 540, A = 180, FPS = 30, END = 31.97;
@@ -673,9 +677,12 @@ function startScreen() {
   tri(S / 2, 290, 66, WHITE);
   if (!soundBtn) return;
   // The speaker, smaller than the title, centred under the play triangle.
-  const s = 3, iw = 10 * s, ih = 7 * s, ix = Math.round(S / 2 - iw / 2), iy = 348;
-  (sound ? SPK.on : SPK.off).forEach((row, ry) => [...row].forEach((c, rx) => { if (c === '#') fill(ix + rx * s, iy + ry * s, s, s, WHITE); }));
-  spk = { x: ix, y: iy, w: iw, h: ih };
+  spk = drawSpeaker(S / 2, 348, 3, WHITE);
+}
+function drawSpeaker(cx, y, s, col) {
+  const w = 10 * s, x = Math.round(cx - w / 2);
+  (sound ? SPK.on : SPK.off).forEach((row, ry) => [...row].forEach((c, rx) => { if (c === '#') fill(x + rx * s, y + ry * s, s, s, col); }));
+  return { x, y, w, h: 7 * s };
 }
 // With the sound on at the start screen, the alarm of the opening (two blips, «tu-cut», with each
 // of the three red flashes) plays in a loop in time with the flashing, until the teaser starts.
@@ -766,18 +773,57 @@ function flashLoop() {
   if (lv !== full.lv) drawFull(lv);
   requestAnimationFrame(flashLoop);
 }
+// While the teaser plays: "next" (two triangles) under each report card, and the speaker, smaller,
+// at the bottom of the frame. Both are drawn on the frame, with the real buttons laid over them.
+const DIM = [150, 158, 166], NEXT = { x: S / 2 - 30, y: 450, w: 60, h: 30 }, SPK_PLAY = [S / 2, 496, 2];
+const segAt = t => SEG.find(g => t >= g[0] && t < g[1]) || SEG[SEG.length - 1];
+function overlay(t) {
+  const card = nextBtn && state === 'play' && segAt(t)[2] === 'card';
+  if (card) { tri(S / 2 - 14, NEXT.y + 15, 30, DIM); tri(S / 2 + 14, NEXT.y + 15, 30, DIM); }
+  if (nextBtn) { if (card) placeOver(nextBtn, NEXT); else nextBtn.hidden = true; }
+  if (soundBtn) placeOver(soundBtn, drawSpeaker(...SPK_PLAY, DIM));
+}
+// Lay a button over a box of the square frame, at least 44 px square so it is easy to tap.
+function placeOver(el, box) {
+  const r = cv.getBoundingClientRect(), k = r.width / S, cx = r.left + (box.x + box.w / 2) * k, cy = r.top + (box.y + box.h / 2) * k;
+  const w = Math.max(44, box.w * k + 12), h = Math.max(44, box.h * k + 12);
+  Object.assign(el.style, { left: `${cx - w / 2}px`, top: `${cy - h / 2}px`, width: `${w}px`, height: `${h}px` });
+  el.hidden = false;
+}
 function ended() {
   render(END - 0.05);
   text(labels.tapToReplay, S / 2, 430, 2, [120, 128, 136]);
+  overlay(END);
   show(); btn.setAttribute('aria-label', labels.replay);
 }
-const now = () => (ac && ac.state === 'running' && ac.currentTime > t0 - 0.06) ? ac.currentTime - t0 : (performance.now() - p0) / 1000;
+// The music is one buffer; it starts at any point of the teaser, so it can follow a "next" or a
+// sound switched on halfway. Without it the clock is the page's own.
+let music = null;
+const now = () => (music && ac && ac.state === 'running' && ac.currentTime > t0 - 0.06) ? ac.currentTime - t0 : (performance.now() - p0) / 1000;
+function startMusic(at) {
+  stopMusic();
+  try {
+    mediaMode();
+    if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; ac = new AC(); }
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+    if (!adata) adata = genAudio(24000);
+    if (!abuf) { abuf = ac.createBuffer(1, adata.length, 24000); abuf.getChannelData(0).set(adata); }
+    music = ac.createBufferSource(); music.buffer = abuf; music.connect(ac.destination);
+    const when = ac.currentTime + 0.05; music.start(when, Math.max(0, at)); t0 = when - at;
+  } catch (e) { music = null; }
+}
+function stopMusic() { if (music) { try { music.stop(); } catch (e) {} music = null; } }
+// Go on from teaser time t: the page clock, and the music when it is on.
+function seek(t) {
+  p0 = performance.now() - t * 1000; last = -1;
+  if (music) startMusic(t);
+}
 function loop() {
   if (state !== 'play') return;
   const t = Math.max(0, now());
-  if (t >= END) { state = 'end'; if (hush) hush.pause(); ended(); return; }
+  if (t >= END) { state = 'end'; stopMusic(); if (hush) hush.pause(); if (nextBtn) nextBtn.hidden = true; ended(); return; }
   const fi = Math.floor(t * FPS);
-  if (fi !== last) { last = fi; render(t); show(); }
+  if (fi !== last) { last = fi; render(t); overlay(t); show(); }
   requestAnimationFrame(loop);
 }
 // On iPhone, Web Audio stays mute while the ring / silent switch is on silent. Two things, both
@@ -800,17 +846,8 @@ function mediaMode() {
   } catch (e) { hush = null; }
 }
 function play() {
-  if (soundBtn) soundBtn.hidden = true;
   stopAlarm();
-  if (sound) try {
-    mediaMode();
-    if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; ac = new AC(); }
-    if (ac.state !== 'running') ac.resume().catch(() => {});
-    if (!adata) adata = genAudio(24000);
-    if (!abuf) { abuf = ac.createBuffer(1, adata.length, 24000); abuf.getChannelData(0).set(adata); }
-    const src = ac.createBufferSource(); src.buffer = abuf; src.connect(ac.destination);
-    t0 = ac.currentTime + 0.05; src.start(t0);
-  } catch (e) { ac = null; }
+  if (sound) startMusic(0);
   p0 = performance.now() + 50; last = -1; state = 'play';
   if (bg) bg.hidden = true;
   btn.setAttribute('aria-label', labels.playing);
@@ -822,7 +859,15 @@ if (soundBtn) {
   soundBtn.addEventListener('click', () => {
     sound = !sound;
     soundBtn.setAttribute('aria-pressed', String(sound));
-    if (state !== 'idle') return;
+    if (state === 'play') {
+      // Turn the music off or on where the teaser is now, and redraw the speaker.
+      const t = Math.max(0, now());
+      p0 = performance.now() - t * 1000;
+      if (sound) startMusic(t); else { stopMusic(); if (hush) hush.pause(); }
+      last = -1;
+      return;
+    }
+    if (state === 'end') { if (!sound && hush) hush.pause(); ended(); return; }
     stopAlarm();
     if (!sound && hush) hush.pause();
     // Redrawing restarts the flash cycle, so the alarm loop starts with it, in time.
@@ -831,7 +876,15 @@ if (soundBtn) {
   });
 }
 idle();
-if (bg) window.addEventListener('resize', () => { if (state === 'idle') idle(); });
+if (nextBtn) nextBtn.addEventListener('click', () => {
+  if (state !== 'play') return;
+  const t = Math.max(0, now()), g = segAt(t);
+  if (g[2] === 'card') seek(g[1]);
+});
+window.addEventListener('resize', () => {
+  if (state === 'idle') { if (bg) idle(); }
+  else { last = -1; if (state === 'end') ended(); }
+});
 setTimeout(() => { if (!adata) adata = genAudio(24000); }, 300);
 
 }
