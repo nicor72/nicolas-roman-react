@@ -776,7 +776,8 @@ function flashLoop() {
 }
 // While the teaser plays: "next" (two triangles) under each report card, and the speaker, smaller,
 // at the bottom of the frame. Both are drawn on the frame, with the real buttons laid over them.
-const DIM = [150, 158, 166], NEXT = { x: S / 2 - 30, y: 450, w: 60, h: 30 }, SPK_PLAY = [S / 2, 496, 2];
+// Far enough apart that their 44 px tap areas don't overlap on a phone.
+const DIM = [150, 158, 166], NEXT = { x: S / 2 - 30, y: 428, w: 60, h: 30 }, SPK_PLAY = [S / 2, 500, 2];
 const segAt = t => SEG.find(g => t >= g[0] && t < g[1]) || SEG[SEG.length - 1];
 function overlay(t) {
   const card = nextBtn && state === 'play' && segAt(t)[2] === 'card';
@@ -799,11 +800,13 @@ function ended() {
 }
 // The music is one buffer; it starts at any point of the teaser, so it can follow a "next" or a
 // sound switched on halfway. Without it the clock is the page's own.
-let music = null, held = null, bedBuf = null, prevT = 0;
+let music = null, held = null, bedBuf = null, prevT = 0, musicAt = 0;
 // Each report card waits for "next" once its text is all on screen: the teaser holds still just
 // before the card ends (before the last card starts to fade).
 const holdTime = g => (g[3] === 3 ? 17.85 : g[1]) - 0.02;
-const now = () => held !== null ? held : (music && ac && ac.state === 'running' && ac.currentTime > t0 - 0.06) ? ac.currentTime - t0 : (performance.now() - p0) / 1000;
+// The music's clock counts only once the music has really started; before that (it starts 50 ms
+// after the call) the page clock runs, so the time never steps back.
+const now = () => held !== null ? held : (music && ac && ac.state === 'running' && ac.currentTime >= musicAt) ? ac.currentTime - t0 : (performance.now() - p0) / 1000;
 function startMusic(at) {
   stopMusic();
   try {
@@ -813,7 +816,7 @@ function startMusic(at) {
     if (!adata) adata = genAudio(24000);
     if (!abuf) { abuf = ac.createBuffer(1, adata.length, 24000); abuf.getChannelData(0).set(adata); }
     music = ac.createBufferSource(); music.buffer = abuf; music.connect(ac.destination);
-    const when = ac.currentTime + 0.05; music.start(when, Math.max(0, at)); t0 = when - at;
+    const when = ac.currentTime + 0.05; music.start(when, Math.max(0, at)); t0 = when - at; musicAt = when;
   } catch (e) { music = null; }
 }
 function stopMusic() { if (music) { try { music.stop(); } catch (e) {} music = null; } }
@@ -830,7 +833,7 @@ function holdMusic(h) {
     if (!bedBuf) { const d = genAudio(24000, true); bedBuf = ac.createBuffer(1, d.length, 24000); bedBuf.getChannelData(0).set(d); }
     const ls = h >= 0.97 + 6 ? h - 6 : h;
     music = ac.createBufferSource(); music.buffer = bedBuf; music.loop = true; music.loopStart = ls; music.loopEnd = ls + 6;
-    music.connect(ac.destination); music.start(ac.currentTime + 0.02, h);
+    music.connect(ac.destination); music.start(ac.currentTime + 0.02, h); musicAt = Infinity;
   } catch (e) { music = null; }
 }
 // Go on from teaser time t: the page clock, and the music when it is on.
@@ -847,7 +850,8 @@ function loop() {
     const g = SEG.find(x => x[2] === 'card' && prevT < holdTime(x) && t >= holdTime(x));
     if (g) { held = holdTime(g); if (sound) holdMusic(held); }
   }
-  prevT = held !== null ? held : t;
+  // Only forward: a step back can't reach a hold point a second time.
+  prevT = held !== null ? held : Math.max(prevT, t);
   const fi = Math.floor(now() * FPS);
   if (fi !== last) { last = fi; render(now()); overlay(now()); show(); }
   requestAnimationFrame(loop);
