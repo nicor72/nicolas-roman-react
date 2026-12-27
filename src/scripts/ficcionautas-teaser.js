@@ -339,6 +339,8 @@ const GL = {
 GL['.'] = '././././././#';
 const ACC = { 'Á': 'A', 'É': 'E', 'Í': 'I', 'Ó': 'O', 'Ú': 'U', 'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u' };
 const GLY = {};
+// The slash of the card count (1/4): '/' separates the rows in GL, so it is set here.
+GLY['/'] = { w: 5, rows: ['....#', '...#.', '...#.', '..#..', '.#...', '.#...', '#....'].map(r => r.split('').map(c => c === '#')), acc: null };
 function glyph(ch) {
   if (GLY[ch]) return GLY[ch];
   let base = ACC[ch] || ch, rows = (GL[base] || GL[' ']).split('/').map(r => r.split('').map(c => c === '#'));
@@ -781,7 +783,11 @@ const DIM = [150, 158, 166], NEXT = { x: S / 2 - 30, y: 428, w: 60, h: 30 }, SPK
 const segAt = t => SEG.find(g => t >= g[0] && t < g[1]) || SEG[SEG.length - 1];
 function overlay(t) {
   const card = nextBtn && state === 'play' && segAt(t)[2] === 'card';
-  if (card) { tri(S / 2 - 14, NEXT.y + 15, 30, DIM); tri(S / 2 + 14, NEXT.y + 15, 30, DIM); }
+  if (card) {
+    tri(S / 2 - 14, NEXT.y + 15, 30, DIM); tri(S / 2 + 14, NEXT.y + 15, 30, DIM);
+    // Which card this is, of how many, beside the arrows.
+    text(`${segAt(t)[3] + 1}/${CARDS.length}`, S / 2 + 66, NEXT.y + 4, 2, DIM);
+  }
   if (nextBtn) { if (card) placeOver(nextBtn, NEXT); else nextBtn.hidden = true; }
   if (soundBtn) placeOver(soundBtn, drawSpeaker(...SPK_PLAY, DIM));
 }
@@ -822,19 +828,43 @@ function startMusic(at) {
 function stopMusic() { if (music) { try { music.stop(); } catch (e) {} music = null; } }
 // While a card waits, the music keeps going around one round of the C / Db vamp (four bars, 6 s,
 // which repeats itself from 0.97 s to 18.97 s), taken from the music alone without the static.
-// The round is the one that ends where the teaser stopped, or starts there for the first card,
-// so the loop carries on from the same point of the song.
+// The loop takes over from the music on the very sample it has reached, so nothing stops.
+const ROUND = 6, BEAT = 60 / 160, VAMP = 0.97;
+const mod = (a, b) => ((a % b) + b) % b;
+let bed = { at: 0, off: 0, ls: 0 };
+// Where the song is, at audio-clock time T: in the loop while a card waits, otherwise on its clock.
+const songAt = T => music && music.loop ? bed.ls + mod(bed.off - bed.ls + T - bed.at, ROUND) : T - t0;
+function audio() {
+  mediaMode();
+  if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; ac = new AC(); }
+  if (ac.state !== 'running') ac.resume().catch(() => {});
+}
 function holdMusic(h) {
-  stopMusic();
   try {
-    mediaMode();
-    if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; ac = new AC(); }
-    if (ac.state !== 'running') ac.resume().catch(() => {});
+    audio();
     if (!bedBuf) { const d = genAudio(24000, true); bedBuf = ac.createBuffer(1, d.length, 24000); bedBuf.getChannelData(0).set(d); }
-    const ls = h >= 0.97 + 6 ? h - 6 : h;
-    music = ac.createBufferSource(); music.buffer = bedBuf; music.loop = true; music.loopStart = ls; music.loopEnd = ls + 6;
-    music.connect(ac.destination); music.start(ac.currentTime + 0.02, h); musicAt = Infinity;
+    const when = ac.currentTime + 0.03, sounding = music && !music.loop && when >= musicAt;
+    const ls = VAMP + ROUND * Math.min(2, Math.max(0, Math.floor((h - VAMP) / ROUND)));
+    const off = ls + mod((sounding ? songAt(when) : h) - ls, ROUND);
+    const old = music;
+    if (old) { try { sounding ? old.stop(when) : old.stop(); } catch (e) {} }
+    music = ac.createBufferSource(); music.buffer = bedBuf; music.loop = true; music.loopStart = ls; music.loopEnd = ls + ROUND;
+    music.connect(ac.destination); music.start(when, off); musicAt = Infinity; bed = { at: when, off, ls };
   } catch (e) { music = null; }
+}
+// "Next" with the music on: the song carries on to the next beat, and from that beat it plays
+// from the end of the card, in time, so the beat never stops. The picture runs to the same point.
+function jump(v) {
+  try {
+    audio();
+    if (!adata) adata = genAudio(24000);
+    if (!abuf) { abuf = ac.createBuffer(1, adata.length, 24000); abuf.getChannelData(0).set(adata); }
+    const a = ac.currentTime + 0.04, at = a + mod(v - songAt(a), BEAT), old = music;
+    if (old) { try { old.stop(at); } catch (e) {} }
+    music = ac.createBufferSource(); music.buffer = abuf; music.connect(ac.destination);
+    music.start(at, v); t0 = at - v; musicAt = at;
+    held = null; prevT = v; p0 = performance.now() + (at - ac.currentTime) * 1000 - v * 1000; last = -1;
+  } catch (e) { seek(v); }
 }
 // Go on from teaser time t: the page clock, and the music when it is on.
 function seek(t) {
@@ -911,7 +941,9 @@ idle();
 if (nextBtn) nextBtn.addEventListener('click', () => {
   if (state !== 'play') return;
   const t = Math.max(0, now()), g = segAt(t);
-  if (g[2] === 'card') seek(g[1]);
+  // Once a card is passed (the music waits for the beat), more taps do nothing.
+  if (g[2] !== 'card' || prevT >= g[1]) return;
+  if (sound && music && ac && ac.state === 'running') jump(g[1]); else seek(g[1]);
 });
 window.addEventListener('resize', () => {
   if (state === 'idle') { if (bg) idle(); }
