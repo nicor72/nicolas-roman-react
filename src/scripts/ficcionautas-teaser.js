@@ -557,7 +557,7 @@ function eyes(te, fi) {
 }
 
 function render(t) {
-  const fi = Math.floor(t * FPS);
+  const fi = Math.floor(Math.max(0, t) * FPS);
   t = fi / FPS;
   clear();
   const seg = SEG.find(s => t >= s[0] && t < s[1]) || SEG[SEG.length - 1];
@@ -882,8 +882,9 @@ function loop() {
   }
   // Only forward: a step back can't reach a hold point a second time.
   prevT = held !== null ? held : Math.max(prevT, t);
-  const fi = Math.floor(now() * FPS);
-  if (fi !== last) { last = fi; render(now()); overlay(now()); show(); }
+  // Never draw a time before 0: there is no segment there, and the last one (the title) would show.
+  const tn = Math.max(0, now()), fi = Math.floor(tn * FPS);
+  if (fi !== last) { last = fi; render(tn); overlay(tn); show(); }
   requestAnimationFrame(loop);
 }
 // On iPhone, Web Audio stays mute while the ring / silent switch is on silent. Two things, both
