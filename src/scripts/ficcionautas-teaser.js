@@ -12,13 +12,9 @@
  *   (flashing red glow, title, play triangle) is drawn on it edge to edge, at the same pixel size, until play.
  * @param {HTMLButtonElement} [soundBtn] Optional sound on / off switch. With it, a speaker is drawn
  *   beside the title on the start screen and the button is laid over it; the sound starts off.
- *   Without it, the teaser always plays with sound. While the teaser plays it stays, smaller, at
- *   the bottom of the frame, to turn the sound off and on at any point.
- * @param {HTMLButtonElement} [nextBtn] Optional "next" button. On each report card a double
- *   triangle is drawn under the text, with this button over it; it ends the card early, and the
- *   teaser goes on from what follows it (the flash, or the eyes after the last card).
+ *   Without it, the teaser always plays with sound.
  */
-export function initTeaser(cv, btn, labels, bg, soundBtn, nextBtn) {
+export function initTeaser(cv, btn, labels, bg, soundBtn) {
 // Ficcionautas #1 · teaser dibujado solo con código (sin imágenes).
 // Todo se pinta en un búfer de 540×540; el arte vive en una grilla de 180×180 (cada punto = 3×3).
 const S = 540, A = 180, FPS = 30, END = 31.97;
@@ -339,8 +335,6 @@ const GL = {
 GL['.'] = '././././././#';
 const ACC = { 'Á': 'A', 'É': 'E', 'Í': 'I', 'Ó': 'O', 'Ú': 'U', 'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u' };
 const GLY = {};
-// The slash of the card count (1/4): '/' separates the rows in GL, so it is set here.
-GLY['/'] = { w: 5, rows: ['....#', '...#.', '...#.', '..#..', '.#...', '.#...', '#....'].map(r => r.split('').map(c => c === '#')), acc: null };
 function glyph(ch) {
   if (GLY[ch]) return GLY[ch];
   let base = ACC[ch] || ch, rows = (GL[base] || GL[' ']).split('/').map(r => r.split('').map(c => c === '#'));
@@ -557,6 +551,7 @@ function eyes(te, fi) {
 }
 
 function render(t) {
+  // Never a time before 0: no segment starts there, and the last one (the title) would show.
   const fi = Math.floor(Math.max(0, t) * FPS);
   t = fi / FPS;
   clear();
@@ -586,8 +581,7 @@ function render(t) {
 // run over the eyes, and the drop starts with "FICCIONAUTAS #1" at 24.97 s. Sounds of an 8-bit
 // console: two pulse waves for the chords, a stepped triangle for the bass, a noise channel for
 // the drums, the three alarm blips and the static of the flash cuts.
-// With bed set, the music alone: no alarm blips and no static (the loop a card plays while it waits).
-function genAudio(sr, bed = false) {
+function genAudio(sr) {
   const n = Math.ceil(END * sr), au = new Float32Array(n);
   const BPM = 160, BEAT = 60 / BPM, BAR = 4 * BEAT, SIX = BEAT / 4, T0 = 0.97, DROP = T0 + 16 * BAR;
   const hz = m => 440 * 2 ** ((m - 69) / 12);
@@ -611,7 +605,7 @@ function genAudio(sr, bed = false) {
     }
   }
   // The alarm before the music: three blips with the three red flashes.
-  if (!bed) for (const p of [0.1, 0.5, 0.9]) { note('pulse', p, 0.11, 84, 0.16, { duty: 0.5 }); note('pulse', p + 0.11, 0.11, 79, 0.16, { duty: 0.5 }); }
+  for (const p of [0.1, 0.5, 0.9]) { note('pulse', p, 0.11, 84, 0.16, { duty: 0.5 }); note('pulse', p + 0.11, 0.11, 79, 0.16, { duty: 0.5 }); }
   // Chords, one per stretch of time: [start beat, length in beats, root midi, seventh?]
   const C = 60, Db = 61, chords = [];
   for (let b = 0; b < 12; b++) chords.push([b * 4, 4, (b % 4) < 2 ? C : Db]);
@@ -657,7 +651,7 @@ function genAudio(sr, bed = false) {
   note('pulse', last, END - last, C + 10, 0.04, { duty: 0.125, decay: 0.5 });
   note('tri', last, END - last, C - 12, 0.22, { decay: 0.6 });
   // Static on the noise channel during the three flash cuts.
-  if (!bed) for (const [a, b] of [[3.05, 3.55], [7.75, 8.25], [13.85, 14.35]]) note('noise', a + 0.06, b - a - 0.08, 0, 0.09, { noisePeriod: 2 });
+  for (const [a, b] of [[3.05, 3.55], [7.75, 8.25], [13.85, 14.35]]) note('noise', a + 0.06, b - a - 0.08, 0, 0.09, { noisePeriod: 2 });
   for (let i = 0; i < n; i++) au[i] = clamp(au[i], -1, 1);
   return au;
 }
@@ -680,12 +674,9 @@ function startScreen() {
   tri(S / 2, 290, 66, WHITE);
   if (!soundBtn) return;
   // The speaker, smaller than the title, centred under the play triangle.
-  spk = drawSpeaker(S / 2, 348, 3, WHITE);
-}
-function drawSpeaker(cx, y, s, col) {
-  const w = 10 * s, x = Math.round(cx - w / 2);
-  (sound ? SPK.on : SPK.off).forEach((row, ry) => [...row].forEach((c, rx) => { if (c === '#') fill(x + rx * s, y + ry * s, s, s, col); }));
-  return { x, y, w, h: 7 * s };
+  const s = 3, iw = 10 * s, ih = 7 * s, ix = Math.round(S / 2 - iw / 2), iy = 348;
+  (sound ? SPK.on : SPK.off).forEach((row, ry) => [...row].forEach((c, rx) => { if (c === '#') fill(ix + rx * s, iy + ry * s, s, s, WHITE); }));
+  spk = { x: ix, y: iy, w: iw, h: ih };
 }
 // With the sound on at the start screen, the alarm of the opening (two blips, «tu-cut», with each
 // of the three red flashes) plays in a loop in time with the flashing, until the teaser starts.
@@ -776,115 +767,18 @@ function flashLoop() {
   if (lv !== full.lv) drawFull(lv);
   requestAnimationFrame(flashLoop);
 }
-// While the teaser plays: "next" (two triangles) under each report card, and the speaker, smaller,
-// at the bottom of the frame. Both are drawn on the frame, with the real buttons laid over them.
-// Far enough apart that their 44 px tap areas don't overlap on a phone.
-const DIM = [150, 158, 166], NEXT = { x: S / 2 - 30, y: 428, w: 60, h: 30 }, SPK_PLAY = [S / 2, 500, 2];
-const segAt = t => SEG.find(g => t >= g[0] && t < g[1]) || SEG[SEG.length - 1];
-function overlay(t) {
-  const card = nextBtn && state === 'play' && segAt(t)[2] === 'card';
-  if (card) {
-    tri(S / 2 - 14, NEXT.y + 15, 30, DIM); tri(S / 2 + 14, NEXT.y + 15, 30, DIM);
-    // Which card this is, of how many, beside the arrows.
-    text(`${segAt(t)[3] + 1}/${CARDS.length}`, S / 2 + 66, NEXT.y + 4, 2, DIM);
-  }
-  if (nextBtn) { if (card) placeOver(nextBtn, NEXT); else nextBtn.hidden = true; }
-  if (soundBtn) placeOver(soundBtn, drawSpeaker(...SPK_PLAY, DIM));
-}
-// Lay a button over a box of the square frame, at least 44 px square so it is easy to tap.
-function placeOver(el, box) {
-  const r = cv.getBoundingClientRect(), k = r.width / S, cx = r.left + (box.x + box.w / 2) * k, cy = r.top + (box.y + box.h / 2) * k;
-  const w = Math.max(44, box.w * k + 12), h = Math.max(44, box.h * k + 12);
-  Object.assign(el.style, { left: `${cx - w / 2}px`, top: `${cy - h / 2}px`, width: `${w}px`, height: `${h}px` });
-  el.hidden = false;
-}
 function ended() {
   render(END - 0.05);
   text(labels.tapToReplay, S / 2, 430, 2, [120, 128, 136]);
-  overlay(END);
   show(); btn.setAttribute('aria-label', labels.replay);
 }
-// The music is one buffer; it starts at any point of the teaser, so it can follow a "next" or a
-// sound switched on halfway. Without it the clock is the page's own.
-let music = null, held = null, bedBuf = null, prevT = 0, musicAt = 0;
-// Each report card waits for "next" once its text is all on screen: the teaser holds still just
-// before the card ends (before the last card starts to fade).
-const holdTime = g => (g[3] === 3 ? 17.85 : g[1]) - 0.02;
-// The music's clock counts only once the music has really started; before that (it starts 50 ms
-// after the call) the page clock runs, so the time never steps back.
-const now = () => held !== null ? held : (music && ac && ac.state === 'running' && ac.currentTime >= musicAt) ? ac.currentTime - t0 : (performance.now() - p0) / 1000;
-function startMusic(at) {
-  stopMusic();
-  try {
-    mediaMode();
-    if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; ac = new AC(); }
-    if (ac.state !== 'running') ac.resume().catch(() => {});
-    if (!adata) adata = genAudio(24000);
-    if (!abuf) { abuf = ac.createBuffer(1, adata.length, 24000); abuf.getChannelData(0).set(adata); }
-    music = ac.createBufferSource(); music.buffer = abuf; music.connect(ac.destination);
-    const when = ac.currentTime + 0.05; music.start(when, Math.max(0, at)); t0 = when - at; musicAt = when;
-  } catch (e) { music = null; }
-}
-function stopMusic() { if (music) { try { music.stop(); } catch (e) {} music = null; } }
-// While a card waits, the music keeps going around one round of the C / Db vamp (four bars, 6 s,
-// which repeats itself from 0.97 s to 18.97 s), taken from the music alone without the static.
-// The loop takes over from the music on the very sample it has reached, so nothing stops.
-const ROUND = 6, BEAT = 60 / 160, VAMP = 0.97;
-const mod = (a, b) => ((a % b) + b) % b;
-let bed = { at: 0, off: 0, ls: 0 };
-// Where the song is, at audio-clock time T: in the loop while a card waits, otherwise on its clock.
-const songAt = T => music && music.loop ? bed.ls + mod(bed.off - bed.ls + T - bed.at, ROUND) : T - t0;
-function audio() {
-  mediaMode();
-  if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; ac = new AC(); }
-  if (ac.state !== 'running') ac.resume().catch(() => {});
-}
-function holdMusic(h) {
-  try {
-    audio();
-    if (!bedBuf) { const d = genAudio(24000, true); bedBuf = ac.createBuffer(1, d.length, 24000); bedBuf.getChannelData(0).set(d); }
-    const when = ac.currentTime + 0.03, sounding = music && !music.loop && when >= musicAt;
-    const ls = VAMP + ROUND * Math.min(2, Math.max(0, Math.floor((h - VAMP) / ROUND)));
-    const off = ls + mod((sounding ? songAt(when) : h) - ls, ROUND);
-    const old = music;
-    if (old) { try { sounding ? old.stop(when) : old.stop(); } catch (e) {} }
-    music = ac.createBufferSource(); music.buffer = bedBuf; music.loop = true; music.loopStart = ls; music.loopEnd = ls + ROUND;
-    music.connect(ac.destination); music.start(when, off); musicAt = Infinity; bed = { at: when, off, ls };
-  } catch (e) { music = null; }
-}
-// "Next" with the music on: the song carries on to the next beat, and from that beat it plays
-// from the end of the card, in time, so the beat never stops. The picture runs to the same point.
-function jump(v) {
-  try {
-    audio();
-    if (!adata) adata = genAudio(24000);
-    if (!abuf) { abuf = ac.createBuffer(1, adata.length, 24000); abuf.getChannelData(0).set(adata); }
-    const a = ac.currentTime + 0.04, at = a + mod(v - songAt(a), BEAT), old = music;
-    if (old) { try { old.stop(at); } catch (e) {} }
-    music = ac.createBufferSource(); music.buffer = abuf; music.connect(ac.destination);
-    music.start(at, v); t0 = at - v; musicAt = at;
-    held = null; prevT = v; p0 = performance.now() + (at - ac.currentTime) * 1000 - v * 1000; last = -1;
-  } catch (e) { seek(v); }
-}
-// Go on from teaser time t: the page clock, and the music when it is on.
-function seek(t) {
-  held = null; prevT = t; p0 = performance.now() - t * 1000; last = -1;
-  if (sound) startMusic(t); else stopMusic();
-}
+const now = () => (ac && ac.state === 'running' && ac.currentTime > t0 - 0.06) ? ac.currentTime - t0 : (performance.now() - p0) / 1000;
 function loop() {
   if (state !== 'play') return;
   const t = Math.max(0, now());
-  if (t >= END) { state = 'end'; stopMusic(); if (hush) hush.pause(); if (nextBtn) nextBtn.hidden = true; ended(); return; }
-  // Stop at a card's hold point when this frame reaches or passes it, even after a slow frame.
-  if (nextBtn && held === null) {
-    const g = SEG.find(x => x[2] === 'card' && prevT < holdTime(x) && t >= holdTime(x));
-    if (g) { held = holdTime(g); if (sound) holdMusic(held); }
-  }
-  // Only forward: a step back can't reach a hold point a second time.
-  prevT = held !== null ? held : Math.max(prevT, t);
-  // Never draw a time before 0: there is no segment there, and the last one (the title) would show.
-  const tn = Math.max(0, now()), fi = Math.floor(tn * FPS);
-  if (fi !== last) { last = fi; render(tn); overlay(tn); show(); }
+  if (t >= END) { state = 'end'; if (hush) hush.pause(); ended(); return; }
+  const fi = Math.floor(t * FPS);
+  if (fi !== last) { last = fi; render(t); show(); }
   requestAnimationFrame(loop);
 }
 // On iPhone, Web Audio stays mute while the ring / silent switch is on silent. Two things, both
@@ -907,9 +801,17 @@ function mediaMode() {
   } catch (e) { hush = null; }
 }
 function play() {
+  if (soundBtn) soundBtn.hidden = true;
   stopAlarm();
-  held = null; prevT = 0;
-  if (sound) startMusic(0);
+  if (sound) try {
+    mediaMode();
+    if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; ac = new AC(); }
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+    if (!adata) adata = genAudio(24000);
+    if (!abuf) { abuf = ac.createBuffer(1, adata.length, 24000); abuf.getChannelData(0).set(adata); }
+    const src = ac.createBufferSource(); src.buffer = abuf; src.connect(ac.destination);
+    t0 = ac.currentTime + 0.05; src.start(t0);
+  } catch (e) { ac = null; }
   p0 = performance.now() + 50; last = -1; state = 'play';
   if (bg) bg.hidden = true;
   btn.setAttribute('aria-label', labels.playing);
@@ -921,16 +823,7 @@ if (soundBtn) {
   soundBtn.addEventListener('click', () => {
     sound = !sound;
     soundBtn.setAttribute('aria-pressed', String(sound));
-    if (state === 'play') {
-      // Turn the music off or on where the teaser is now, and redraw the speaker.
-      const t = Math.max(0, now());
-      p0 = performance.now() - t * 1000;
-      if (!sound) { stopMusic(); if (hush) hush.pause(); }
-      else if (held !== null) holdMusic(held); else startMusic(t);
-      last = -1;
-      return;
-    }
-    if (state === 'end') { if (!sound && hush) hush.pause(); ended(); return; }
+    if (state !== 'idle') return;
     stopAlarm();
     if (!sound && hush) hush.pause();
     // Redrawing restarts the flash cycle, so the alarm loop starts with it, in time.
@@ -939,17 +832,7 @@ if (soundBtn) {
   });
 }
 idle();
-if (nextBtn) nextBtn.addEventListener('click', () => {
-  if (state !== 'play') return;
-  const t = Math.max(0, now()), g = segAt(t);
-  // Once a card is passed (the music waits for the beat), more taps do nothing.
-  if (g[2] !== 'card' || prevT >= g[1]) return;
-  if (sound && music && ac && ac.state === 'running') jump(g[1]); else seek(g[1]);
-});
-window.addEventListener('resize', () => {
-  if (state === 'idle') { if (bg) idle(); }
-  else { last = -1; if (state === 'end') ended(); }
-});
+if (bg) window.addEventListener('resize', () => { if (state === 'idle') idle(); });
 setTimeout(() => { if (!adata) adata = genAudio(24000); }, 300);
 
 }

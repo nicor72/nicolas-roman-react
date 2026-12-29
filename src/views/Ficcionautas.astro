@@ -21,8 +21,6 @@ const text = t(lang).ficcionautas;
     </button>
     <!-- Sound on / off, laid over the speaker drawn beside the title; off until turned on. -->
     <button id="teaser-sound" class="sound" type="button" aria-label={text.teaser.sound} aria-pressed="false" hidden></button>
-    <!-- While the teaser plays: skips to what follows the report card on screen. -->
-    <button id="teaser-next" class="sound" type="button" aria-label={text.teaser.next} hidden></button>
   </main>
 </Base>
 
@@ -33,7 +31,6 @@ const text = t(lang).ficcionautas;
   const cv = document.getElementById('teaser-canvas');
   const start = document.getElementById('teaser-start');
   const sound = document.getElementById('teaser-sound');
-  const next = document.getElementById('teaser-next');
   if (btn instanceof HTMLButtonElement && cv instanceof HTMLCanvasElement) {
     initTeaser(
       cv,
@@ -41,7 +38,6 @@ const text = t(lang).ficcionautas;
       JSON.parse(btn.dataset.labels ?? '{}'),
       start instanceof HTMLCanvasElement ? start : undefined,
       sound instanceof HTMLButtonElement ? sound : undefined,
-      next instanceof HTMLButtonElement ? next : undefined,
     );
   }
 </script>
@@ -101,7 +97,7 @@ const text = t(lang).ficcionautas;
   canvas.start[hidden] {
     display: none;
   }
-  /* Invisible: the speaker and the next arrows are drawn on the teaser, under these buttons. */
+  /* Invisible: the speaker itself is drawn on the start screen, under this button. */
   button.sound {
     position: fixed;
     z-index: 1;
