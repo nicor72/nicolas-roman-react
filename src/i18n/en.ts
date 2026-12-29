@@ -182,6 +182,7 @@ export const en = {
       play: 'Play the teaser',
       playing: 'Teaser playing',
       replay: 'Replay the teaser',
+      sound: 'Sound',
     },
   },
 };

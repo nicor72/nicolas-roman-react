@@ -181,6 +181,7 @@ export const es: Dict = {
       play: 'Reproducir el teaser',
       playing: 'Teaser en reproducción',
       replay: 'Repetir el teaser',
+      sound: 'Sonido',
     },
   },
 };
