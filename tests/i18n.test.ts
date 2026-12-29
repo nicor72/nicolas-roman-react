@@ -74,7 +74,7 @@ describe('Spanish pages under /es/', () => {
     expect(page('es/')).toContain('dic 2021 – oct 2026');
     expect(page('es/music/')).toContain('<title>Música · Nicolás Román Hernández</title>');
     expect(page('es/music/')).toContain('17–20 sep 2026');
-    expect(page('es/music/')).toContain('Dugongo<span class="muted"> · Bajo<');
+    expect(page('es/music/')).toMatch(/<h3[^>]*>Dugongo<\/h3><p class="muted"[^>]*>Bajo</);
     expect(page('es/music/')).not.toContain('Romans Last Party');
     expect(page('es/sound-engineer/')).toContain('Ingeniero en Sonido');
     expect(page('es/blog/')).toContain('Entradas');
@@ -96,9 +96,9 @@ describe('Spanish pages under /es/', () => {
     }
   });
 
-  it('point the Home link at the Spanish home', () => {
+  it('point the name in the top bar at the Spanish home', () => {
     for (const p of ['es/music/', 'es/sound-engineer/', 'es/blog/']) {
-      expect(header(page(p)), p).toMatch(/<a class="back"[^>]*href="\/es\/"/);
+      expect(header(page(p)), p).toMatch(/<a class="brand" href="\/es\/"/);
     }
   });
 });
@@ -183,21 +183,12 @@ describe('English Fooocus guide', () => {
   });
 });
 
-describe('star background', () => {
-  it('is on every page in both languages, drawn by a small inline script', () => {
+describe('sky', () => {
+  it('closes every page in both languages', () => {
     for (const p of [...pages, ...pages.map((x) => `es/${x}`), posts.en, posts.es, 'styleguide/spacing/', 'styleguide/components/']) {
       const html = page(p);
-      expect(html, p).toContain('<div class="sky" id="sky" aria-hidden="true"></div>');
-      const scripts = html.match(/<script(?![^>]*application\/ld\+json)[^>]*>/g) ?? [];
-      expect(scripts, p).toHaveLength(2);
-      for (const sc of scripts) expect(sc, p).not.toContain('src=');
-      expect(html, p).toContain("prefers-reduced-motion: reduce");
+      expect(html, p).toMatch(/<footer class="end"><div class="sky" id="sky" aria-hidden="true"><\/div>/);
     }
-  });
-
-  it('stays fixed behind the content', () => {
-    const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
-    expect(css).toMatch(/\.sky \{[^}]*position: fixed;[^}]*z-index: -1;/);
   });
 });
 
@@ -212,7 +203,7 @@ describe('testing experience on the home page', () => {
     for (const [p, items] of Object.entries(tags)) {
       const html = stack(page(p));
       expect(html, p).toContain('<dt>Testing</dt>');
-      for (const item of items) expect(html, `${p} ${item}`).toContain(`<span class="tag">${item}</span>`);
+      for (const item of items) expect(html, `${p} ${item}`).toContain(`<li>${item}</li>`);
       expect(html, p).not.toMatch(/Postman|API tests|Tests de API/);
     }
   });
@@ -231,7 +222,7 @@ describe('More about me section', () => {
       expect(about, p).toBeGreaterThan(html.indexOf('id="contact"'));
       const section = html.slice(about, html.indexOf('</section>', about));
       expect(section, p).toContain(`<h2>${title}</h2>`);
-      expect(section, p).toMatch(new RegExp(`<div class="sub" id="music"[^>]*>\\s*<h3>${music}</h3>`));
+      expect(section, p).toMatch(new RegExp(`id="music"[^>]*><div class="door-text"><h3>${music}</h3>`));
       expect(section, p).toContain(`href="/${p}music/"`);
     }
   });

@@ -2,83 +2,86 @@
 /** The music page, in the language of the address: /music/ or /es/music/. */
 import Base from '../layouts/Base.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import Panel from '../components/Panel.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import Stretch from '../components/Stretch.astro';
 import Section from '../components/Section.astro';
-import Card from '../components/Card.astro';
+import Embed from '../components/Embed.astro';
+import Arrow from '../components/Arrow.astro';
 import { profile } from '../data/profile';
 import { awatto, featured, otherProjects, soundcloudPlayer } from '../data/music';
 import { t, langOf, localePath, dayDate } from '../i18n';
+import '../styles/media.css';
 
 const lang = langOf(Astro.currentLocale);
 const music = t(lang).music;
+const player = (id: string) => `https://www.youtube-nocookie.com/embed/${id}`;
 ---
-<Base title={`${music.title} · ${profile.name}`} description={music.description}>
-  <SiteHeader back />
-
-  <main>
-    <Section>
-      <h1>{music.title}<span class="accent">.</span></h1>
+<Base title={`${music.title} · ${profile.name}`} description={music.description} track="music" social="music">
+  <SiteHeader track="music" current="music" />
+  <main id="content" tabindex="-1" data-track="music">
+    <Panel track="music" lines={[music.title]} phase={1.2}>
       <p class="lead">{music.intro}</p>
-    </Section>
+    </Panel>
 
-    <Section title={awatto.name}>
-      <p class="muted">{music.awatto.tagline}</p>
-      {music.awatto.bio.map((p) => <p>{p}</p>)}
+    <Section class="band">
+      <div class="band-name">
+        <Stretch as="h2" lines={[awatto.name]} phase={0.3} live />
+        <p class="lead">{music.awatto.tagline}</p>
+      </div>
+      <div class="band-bio">{music.awatto.bio.map((p) => <p>{p}</p>)}</div>
     </Section>
 
     <Section title={music.videosTitle}>
-      <div class="clips">
+      <div class="reel">
         {featured.map((v) => (
-          <Card variant="media" title={v.title} meta={v.length}>
-            <iframe
-              slot="media"
-              src={`https://www.youtube-nocookie.com/embed/${v.id}`}
-              title={v.title}
-              loading="lazy"
-              allow="encrypted-media; picture-in-picture; fullscreen"
-              referrerpolicy="strict-origin-when-cross-origin"
-              allowfullscreen
-            ></iframe>
-          </Card>
-        ))}
-      </div>
-      <p>{music.follow.before}<a href={awatto.youtube} rel="noopener" target="_blank">YouTube</a>{music.follow.and}<a href={awatto.instagram} rel="noopener" target="_blank">Instagram</a>{music.follow.after}</p>
-    </Section>
-
-    <Section title={music.showsTitle}>
-      <div class="posters">
-        {awatto.shows.map((s) => (
-          <figure class="poster">
-            <img src={s.poster.src} width={s.poster.width} height={s.poster.height} alt={music.shows[s.key].alt} loading="lazy" decoding="async" />
-            <figcaption><strong>{music.shows[s.key].venue}</strong><br /><span class="muted">{dayDate(s.date, lang, s.end)} · {music.shows[s.key].place}</span></figcaption>
+          <figure>
+            <Embed src={player(v.id)} title={v.title} label={music.playVideo} still={`/video/${v.id}.webp`} meta={v.length} />
+            <figcaption>{v.title}</figcaption>
           </figure>
         ))}
       </div>
+      <p class="follow lead">{music.follow.before}<a href={awatto.youtube} rel="noopener" target="_blank">YouTube</a>{music.follow.and}<a href={awatto.instagram} rel="noopener" target="_blank">Instagram</a>{music.follow.after}</p>
     </Section>
 
+    <section class="shows" aria-labelledby="shows">
+      <div class="wrap"><div class="section-head"><h2 id="shows">{music.showsTitle}</h2></div></div>
+      <ul class="posters plain" tabindex="0" aria-labelledby="shows">
+        {awatto.shows.map((s) => (
+          <li class="poster" style={`--ratio:${s.poster.width / s.poster.height}`}>
+            <img src={s.poster.src} width={s.poster.width} height={s.poster.height} alt={music.shows[s.key].alt} loading="lazy" decoding="async" />
+            <h3>{dayDate(s.date, lang, s.end)}</h3>
+            <p><strong>{music.shows[s.key].venue}</strong><br />{music.shows[s.key].place}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
     <Section title={music.otherTitle}>
-      {otherProjects.map((p) => (
-        <Card title={p.name} subtitle={music.projects[p.key].role}>
-          {music.projects[p.key].text && <p>{music.projects[p.key].text}</p>}
-          {p.player && (
-            <iframe
-              class="player"
-              src={soundcloudPlayer(p.player)}
-              title={`${p.name} ${music.onSoundcloud}`}
-              height="166"
-              loading="lazy"
-              allow="encrypted-media"
-            ></iframe>
-          )}
-          {p.link && <p><a href={p.link} rel="noopener" target="_blank">{music.moreOnSoundcloud}</a></p>}
-        </Card>
-      ))}
+      <div class="projects">
+        {otherProjects.map((p) => (
+          <article class="project">
+            <h3>{p.name}</h3>
+            <p class="muted">{music.projects[p.key].role}</p>
+            {music.projects[p.key].text && <p class="project-text">{music.projects[p.key].text}</p>}
+            {p.player && <Embed src={soundcloudPlayer(p.player)} title={`${p.name} ${music.onSoundcloud}`} label={music.playSongs}><span aria-hidden="true">{music.playSongs}</span></Embed>}
+            {p.link && <p><a href={p.link} rel="noopener" target="_blank">{music.moreOnSoundcloud} <Arrow to="out" /></a></p>}
+          </article>
+        ))}
+      </div>
     </Section>
 
     <Section>
-      <p><a href={localePath(lang, '/')}>{music.backToSoftware}</a>.</p>
+      <a class="go" href={localePath(lang, '/')}><Arrow to="left" /> {music.backToSoftware}</a>
     </Section>
   </main>
 
   <SiteFooter />
 </Base>
+
+<script>
+  import { initStretch } from '../scripts/stretch';
+  import { initEmbeds } from '../scripts/embed';
+  document.querySelectorAll<HTMLElement>('[data-stretch]').forEach(initStretch);
+  initEmbeds();
+</script>

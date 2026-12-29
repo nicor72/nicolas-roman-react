@@ -1,0 +1,24 @@
+---
+/**
+ * The coloured opening of an inner page: a title that fills the width and the introduction. It comes
+ * first in <main>, right under a SiteHeader of the same track, so both read as one block of colour.
+ * On a phone each entry of `lines` takes its own line.
+ * <Panel track="music" lines={['Music']}><p class="lead">…</p></Panel>
+ */
+import Stretch from './Stretch.astro';
+import type { Track } from '../data/session';
+interface Props {
+  track: Track;
+  lines?: string[];
+  phase?: number;
+  class?: string;
+}
+const { track, lines, phase, class: className } = Astro.props;
+---
+<div class:list={['panel', className]} data-track={track}>
+  <div class="wrap panel-body">
+    {lines && <Stretch lines={lines} phase={phase} live />}
+    <slot name="title" />
+    <div class="panel-text"><slot /></div>
+  </div>
+</div>

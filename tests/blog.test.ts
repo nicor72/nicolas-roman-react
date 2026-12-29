@@ -9,7 +9,8 @@ const post = read('es/blog/fooocus-colab-agente/index.html');
 describe('blog navigation', () => {
   it('links the blog from a notebook icon beside the profile links, in the same tab, in both languages', () => {
     for (const [html, href] of [[home, '/blog/'], [read('es/index.html'), '/es/blog/']]) {
-      const links = html.slice(html.indexOf('<ul class="links"'), html.indexOf('</ul>', html.indexOf('<ul class="links"')));
+      const intro = html.slice(html.indexOf('<main'), html.indexOf('id="experience"'));
+      const links = intro.slice(intro.indexOf('<ul class="links"'), intro.indexOf('</ul>', intro.indexOf('<ul class="links"')));
       const blog = links.match(/<a class="icon" href="([^"]+)"([^>]*)>\s*<svg[^>]*aria-hidden="true"/g)?.find((a) => a.includes('aria-label="Blog"'));
       expect(blog, href).toBeDefined();
       expect(blog, href).toContain(`href="${href}"`);
@@ -22,9 +23,11 @@ describe('blog navigation', () => {
     expect(header).toContain('href="/blog/"');
   });
 
-  it('shows a Home link at the top and the guides at the bottom of the blog pages', () => {
+  it('marks Blog in the menu and links home and the guides from the blog pages', () => {
     for (const page of [index, post]) {
-      expect(page.split('</header>')[0]).toMatch(/<a class="back"[^>]*href="\/(es\/)?"/);
+      const header = page.split('</header>')[0];
+      expect(header).toMatch(/<a class="brand" href="\/(es\/)?"/);
+      expect(header).toMatch(/<a href="\/(es\/)?blog\/"[^>]*aria-current="(page|true)"/);
       const footer = page.split('<footer')[1] ?? '';
       expect(footer).toContain('href="/styleguide/spacing/"');
       expect(footer).toContain('href="/styleguide/components/"');
@@ -78,10 +81,16 @@ describe('first post', () => {
     expect(post).toContain('id="opcional-manejar-colab-desde-claude-code"');
   });
 
-  it('ships no JavaScript other than structured data and the two small inline scripts', () => {
-    const scripts = post.match(/<script(?![^>]*application\/ld\+json)[^>]*>/g) ?? [];
-    expect(scripts).toHaveLength(2);
-    for (const sc of scripts) expect(sc).not.toContain('src=');
+  it('lists its chapters, each linked to a heading of the post', () => {
+    const list = post.slice(post.indexOf('class="chapters'), post.indexOf('</nav>', post.indexOf('class="chapters')));
+    const ids = [...list.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+    expect(ids.length).toBeGreaterThan(4);
+    for (const id of ids) expect(post).toContain(`<h2 id="${id}"`);
+  });
+
+  it('says how long it takes to read, in both languages', () => {
+    expect(post).toMatch(/\d+ min de lectura/);
+    expect(read('blog/fooocus-colab-agent/index.html')).toMatch(/\d+ min read/);
   });
 
   it('shows no email address or phone number', () => {

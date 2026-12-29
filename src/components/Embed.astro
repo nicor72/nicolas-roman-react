@@ -1,0 +1,25 @@
+---
+/**
+ * A video or a song that loads only when asked: a still and a play mark until the click, then the
+ * player of YouTube, Vimeo or SoundCloud in its place (src/scripts/embed.ts). Without a script the
+ * link opens that same player. The still is a file of this site, so nothing is asked of others first.
+ * <Embed src="https://…/embed/ID" title="Ciclo Nuevo" still="/video/ID.webp" label="Play video" />
+ */
+interface Props {
+  src: string;
+  title: string;
+  /** Read before the title: "Play video". */
+  label: string;
+  still?: string;
+  /** Shown over the lower right corner, such as the length. */
+  meta?: string;
+  eager?: boolean;
+}
+const { src, title, label, still, meta, eager = false } = Astro.props;
+---
+<a class:list={['embed', { 'embed-song': !still }]} href={src} data-embed data-title={title} aria-label={`${label}: ${title}`}>
+  {still && <img src={still} width="1280" height="720" alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />}
+  <span class="embed-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3.500v17L20.5 12z" /></svg></span>
+  {meta && <span class="embed-meta" aria-hidden="true">{meta}</span>}
+  <slot />
+</a>

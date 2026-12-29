@@ -35,7 +35,7 @@ export function samePageIn(path: string): Partial<Record<Lang, string>> {
 }
 
 // Dates are written by hand, so both languages read the same on every machine.
-const months: Record<Lang, string[]> = {
+export const months: Record<Lang, string[]> = {
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
   es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
 };
@@ -58,4 +58,11 @@ export function dayDate(iso: string, lang: Lang, endIso?: string): string {
 /** A Date (from a blog post) in the same style as dayDate. */
 export function formatDate(date: Date, lang: Lang): string {
   return dayDate(date.toISOString().slice(0, 10), lang);
+}
+
+/** A span of months in words: 59 → "4 years 11 months" or "4 años 11 meses". */
+export function duration(months: number, lang: Lang): string {
+  const words = lang === 'es' ? { y: ['año', 'años'], m: ['mes', 'meses'] } : { y: ['year', 'years'], m: ['month', 'months'] };
+  const part = (n: number, [one, many]: string[]) => (n ? `${n} ${n === 1 ? one : many}` : '');
+  return [part(Math.floor(months / 12), words.y), part(months % 12, words.m)].filter(Boolean).join(' ');
 }

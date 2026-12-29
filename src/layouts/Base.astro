@@ -1,6 +1,9 @@
 ---
-import '../styles/global.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/chrome.css';
 import { profile } from '../data/profile';
+import type { Track } from '../data/session';
 import { t, langOf, locales, otherLang, samePageIn, localePath, type Lang } from '../i18n';
 
 interface Props {
@@ -18,6 +21,10 @@ interface Props {
   alternates?: Partial<Record<Lang, string>>;
   /** A page that is only its own content on black, such as the Ficcionautas teaser: no sky and no switches. */
   bare?: boolean;
+  /** The track of a page that opens with a coloured panel: it also colours the browser bar. */
+  track?: Track;
+  /** The picture for link previews, in public/social/. */
+  social?: 'home' | 'music' | 'sound' | 'blog';
 }
 
 // The language comes from the address: /es/… is Spanish, everything else English.
@@ -31,11 +38,16 @@ const {
   ld,
   alternates = samePageIn(Astro.url.pathname),
   bare = false,
+  track,
+  social = 'home',
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const abs = (path: string) => new URL(path, Astro.site).href;
 const versions = Object.entries(alternates) as [Lang, string][];
 const other = otherLang(lang);
+const image = abs(`/social/${social}.jpg`);
+// Same values as in src/styles/tokens.css.
+const trackColors: Record<Track, string> = { code: '#6ca6ff', sound: '#ffc83a', music: '#ff7eae', words: '#58d0a2', study: '#f4f7f8' };
 
 const personLd = {
   '@context': 'https://schema.org',
@@ -56,10 +68,12 @@ const personLd = {
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={canonical} />
+    {!noindex && <link rel="canonical" href={canonical} />}
     {versions.length > 1 && versions.map(([l, path]) => <link rel="alternate" hreflang={locales[l].html} href={abs(path)} />)}
     {versions.length > 1 && alternates.en && <link rel="alternate" hreflang="x-default" href={abs(alternates.en)} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {!bare && <link rel="preload" href="/fonts/anybody-800-wdth.woff2" as="font" type="font/woff2" crossorigin />}
+    {!bare && <link rel="preload" href="/fonts/archivo-400-700.woff2" as="font" type="font/woff2" crossorigin />}
     <link rel="sitemap" href="/sitemap-index.xml" />
     <script is:inline>
       // Apply a saved light / dark choice before the page paints (see src/scripts/theme.ts).
@@ -68,8 +82,10 @@ const personLd = {
         if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
       } catch {}
     </script>
-    <meta name="theme-color" content="#1a202c" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#d6e8f5" media="(prefers-color-scheme: light)" />
+    {bare && <meta name="theme-color" content="#000000" />}
+    {!bare && track && <meta name="theme-color" content={trackColors[track]} />}
+    {!bare && !track && <meta name="theme-color" content="#131a26" media="(prefers-color-scheme: dark)" />}
+    {!bare && !track && <meta name="theme-color" content="#d5dce0" media="(prefers-color-scheme: light)" />}
 
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
@@ -79,7 +95,10 @@ const personLd = {
     <meta property="og:locale" content={locales[lang].og} />
     {alternates[other] && <meta property="og:locale:alternate" content={locales[other].og} />}
     <link rel="alternate" type="application/rss+xml" title={`${text.blog.title} · ${profile.name}`} href={localePath(lang, '/blog/rss.xml')} />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
 
@@ -91,11 +110,11 @@ const personLd = {
       <slot />
     ) : (
       <>
-        <div class="sky" id="sky" aria-hidden="true"></div>
+        <a class="skip" href="#content">{text.header.skip}</a>
         <slot />
         <script>
-          // Stars at night and slow clouds by day (src/scripts/sky.ts), and the light / dark switch
-          // in the top bar (src/scripts/theme.ts). One small script, inlined into each page.
+          // The sky at the end of the page (src/scripts/sky.ts) and the light / dark switch in the top
+          // bar (src/scripts/theme.ts).
           import { drawSky } from '../scripts/sky';
           import { initThemeSwitch } from '../scripts/theme';
           const sky = document.getElementById('sky');

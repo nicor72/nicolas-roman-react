@@ -1,0 +1,64 @@
+/* Music and sound pages: stills that become players, posters and the clip list. */
+.embed { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 3px; overflow: hidden; background: var(--ink); color: var(--ink); text-decoration: none; }
+.embed img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease); }
+.embed:hover img { transform: scale(1.03); }
+.embed:focus-visible { outline-color: var(--text); }
+.embed-play { position: absolute; left: 0; bottom: 0; display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 56px; background: var(--track); color: var(--ink); transition: width 0.35s var(--ease); }
+.embed-play svg { width: 26px; height: 26px; }
+.embed:hover .embed-play, .embed:focus-visible .embed-play { width: 112px; }
+.embed-meta { position: absolute; right: 0; bottom: 0; padding: var(--space-1) var(--space-3); background: var(--ink); color: #fff; font-weight: 600; font-size: var(--size-small); }
+figcaption { font-weight: 600; line-height: 1.35; padding-top: var(--space-3); }
+/* With no still it is a wide play button, for songs. */
+.embed-song { display: flex; align-items: center; gap: var(--space-4); aspect-ratio: auto; height: 72px; background: var(--track); font-weight: 700; font-size: 1.1875rem; }
+.embed-song .embed-play { position: static; height: 100%; background: var(--ink); color: var(--track); }
+iframe.embed-song { height: 166px; }
+
+.follow { margin-top: var(--space-7); }
+
+.band { display: grid; gap: var(--space-6); }
+.band .lead { padding-top: var(--space-4); }
+.band-bio { display: grid; gap: var(--space-4); max-width: 62ch; }
+@media (min-width: 62rem) { .band { grid-template-columns: 1.1fr 1fr; align-items: end; } }
+
+.reel { display: grid; gap: var(--space-6) var(--space-5); }
+@media (min-width: 48rem) {
+  /* One line of a small and a large video, then two even ones. */
+  .reel { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; }
+  .reel figure { grid-column: span 6; }
+  .reel figure:nth-child(1) { grid-column: span 5; }
+  .reel figure:nth-child(2) { grid-column: span 7; }
+}
+
+/* Posters: a strip that runs off the page, all of one height, dates under each. */
+.posters { display: flex; gap: var(--space-5); overflow-x: auto; margin-top: var(--space-6); padding: var(--space-1) max(var(--gutter), calc((100vw - 110rem) / 2 + var(--gutter))) var(--space-5); scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); scrollbar-color: var(--text) var(--line); --tall: clamp(22rem, 68svh, 38rem); }
+.posters:focus-visible { outline-offset: -3px; }
+.poster { flex: none; width: calc(var(--tall) * var(--ratio)); max-width: 82vw; scroll-snap-align: start; display: flex; flex-direction: column; justify-content: flex-end; }
+.poster img { width: 100%; border-radius: 3px; background: var(--surface); }
+.poster h3 { font-size: 1.625rem; font-stretch: 84%; padding-top: var(--space-4); }
+.poster p { min-height: 5.2em; padding-top: var(--space-2); line-height: 1.4; }
+
+.projects { display: grid; gap: var(--space-8) var(--space-6); }
+@media (min-width: 62rem) { .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.project { display: flex; flex-direction: column; gap: var(--space-3); }
+.project h3 { font-size: clamp(2rem, 1.3rem + 2.2vw, 3.25rem); font-stretch: 78%; }
+.project .embed { margin-top: auto; }
+.project-text { max-width: 48ch; }
+
+.scenes { display: grid; gap: var(--space-6) var(--space-5); }
+@media (min-width: 48rem) { .scenes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* The clip list, as a cue sheet: a bar under each clip, all to one scale. */
+.cues { display: grid; gap: var(--space-8); }
+.cues table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cues caption { font: 800 1.5rem/1.1 var(--display); font-stretch: 100%; text-align: left; padding-bottom: var(--space-3); }
+.cues tr { position: relative; }
+.cues tbody tr { background: linear-gradient(var(--track), var(--track)) left bottom / max(4px, var(--long)) 8px no-repeat, linear-gradient(var(--line), var(--line)) left bottom / 100% 1px no-repeat; }
+.cues tbody tr:hover { background-color: var(--surface); }
+.cues th, .cues td { padding: var(--space-4) var(--space-2) var(--space-5) 0; text-align: left; vertical-align: baseline; font-weight: 600; }
+.cues th a { text-decoration-color: transparent; }
+.cues th a:hover, .cues tr:hover th a { text-decoration-color: currentColor; }
+.cues td { white-space: nowrap; font-weight: 400; }
+.col-date { width: 5.5rem; }
+.col-length { width: 3.5rem; }
+@media (min-width: 48rem) { .col-date { width: 12rem; } .col-length { width: 6rem; } }
+.cues td:last-child { text-align: right; padding-right: 0; font-weight: 600; }

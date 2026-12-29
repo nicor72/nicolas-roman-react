@@ -1,19 +1,41 @@
 ---
 /**
- * The bottom of every page: copyright and the links to the two guides.
- * The guides are only in English, so the Spanish footer marks those links as English.
+ * The end of every page: the menu again, the profiles and the guides, under a sky with stars at
+ * night and clouds by day (src/scripts/sky.ts). The guides are only in English, so the Spanish
+ * footer marks those links as English.
  * <SiteFooter />
  */
+import IconLink from './IconLink.astro';
 import { profile } from '../data/profile';
-import { t, langOf } from '../i18n';
+import { pages } from '../data/nav';
+import { t, langOf, localePath, stripLang } from '../i18n';
 const lang = langOf(Astro.currentLocale);
-const text = t(lang).footer;
+const text = t(lang);
 const hreflang = lang === 'en' ? undefined : 'en';
+const atHome = stripLang(Astro.url.pathname) === '/';
+const to = (href: string) => (atHome && href.startsWith('/#') ? href.slice(1) : localePath(lang, href));
 ---
-<footer class="wrap muted footer">
-  <span>© {new Date().getFullYear()} {profile.name}</span>
-  <nav aria-label={text.guides}>
-    <a href="/styleguide/spacing/" hreflang={hreflang}>{text.spacing}</a>
-    <a href="/styleguide/components/" hreflang={hreflang}>{text.components}</a>
-  </nav>
+<footer class="end">
+  <div class="sky" id="sky" aria-hidden="true"></div>
+  <div class="wrap end-body">
+    <nav class="end-pages" aria-label={text.footer.pages}>
+      <ul>
+        {pages.map((p) => <li><a href={to(p.href)} data-track={p.track}>{text.header.nav[p.key]}</a></li>)}
+      </ul>
+    </nav>
+    <div>
+      <h2>{text.footer.profiles}</h2>
+      <ul class="links">
+        {profile.links.map((l) => <li><IconLink label={l.label} icon={l.icon} href={l.href} /></li>)}
+      </ul>
+    </div>
+    <nav aria-label={text.footer.guides}>
+      <h2>{text.footer.guides}</h2>
+      <ul>
+        <li><a href="/styleguide/spacing/" hreflang={hreflang}>{text.footer.spacing}</a></li>
+        <li><a href="/styleguide/components/" hreflang={hreflang}>{text.footer.components}</a></li>
+      </ul>
+    </nav>
+    <p class="end-base"><span>© {new Date().getFullYear()} {profile.name}</span><span>{text.home.location}</span></p>
+  </div>
 </footer>

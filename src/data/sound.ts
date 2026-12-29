@@ -53,3 +53,6 @@ export const groups: { key: keyof Dict['sound']['groups']; clips: Clip[] }[] = [
     ],
   },
 ];
+
+/** "35:15" → 2115 */
+export const seconds = (length: string) => length.split(':').reduce((sum, n) => sum * 60 + Number(n), 0);

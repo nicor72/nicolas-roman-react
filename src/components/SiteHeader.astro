@@ -1,45 +1,47 @@
 ---
 /**
- * The top bar. On the home page it shows the name; on inner pages (back) it shows a Home link first.
- * The EN / ES switch and the light / dark switch always sit at the right end.
- * <SiteHeader nav={[{ label: 'Stack', href: '#stack' }]} />
- * <SiteHeader back nav={[{ label: 'Vimeo', href: 'https://vimeo.com/nicor72', external: true }]} />
- * <SiteHeader back alternates={{ en: '/blog/a/', es: '/es/blog/b/' }} />
+ * The top bar, the same on every page: the name (back to the home page), the menu, EN / ES and the
+ * light / dark switch. Each menu entry carries the colour of its track.
+ * <SiteHeader current="music" />
+ * <SiteHeader current="blog" alternates={{ en: '/blog/a/', es: '/es/blog/b/' }} />
+ * With `track` it takes that colour, to sit on top of a Panel: <SiteHeader track="music" current="music" />
  */
 import LangSwitch from './LangSwitch.astro';
 import ThemeSwitch from './ThemeSwitch.astro';
+import Mark from './Mark.astro';
 import { profile } from '../data/profile';
-import { t, langOf, localePath, type Lang } from '../i18n';
-interface NavItem {
-  label: string;
-  href: string;
-  external?: boolean;
-}
+import { pages, type NavKey } from '../data/nav';
+import type { Track } from '../data/session';
+import { t, langOf, localePath, stripLang, type Lang } from '../i18n';
 interface Props {
-  nav?: NavItem[];
-  back?: boolean;
+  track?: Track;
+  current?: NavKey;
   /** The page in each language, for the switch. Defaults to the same page with and without /es/. */
   alternates?: Partial<Record<Lang, string>>;
 }
-const { nav = [], back = false, alternates } = Astro.props;
+const { track, current, alternates } = Astro.props;
 const lang = langOf(Astro.currentLocale);
 const text = t(lang).header;
+const atHome = stripLang(Astro.url.pathname) === '/';
+// On the home page its own sections are plain #links, so they never reload it.
+const to = (href: string) => (atHome && href.startsWith('/#') ? href.slice(1) : localePath(lang, href));
 ---
-<header class="wrap top">
-  {back ? (
-    <a class="back" href={localePath(lang, '/')}><span aria-hidden="true">←</span> {text.home}</a>
-  ) : (
-    <span class="brand">{profile.name}</span>
-  )}
-  <div class="top-end">
-    {nav.length > 0 && (
-      <nav aria-label={text.sections}>
-        {nav.map((n) => (
-          <a href={n.href} {...(n.external ? { rel: 'me noopener', target: '_blank' } : {})}>{n.label}</a>
+<header class={track && 'panel'} data-track={track}>
+  <div class="wrap top">
+    <a class="brand" href={localePath(lang, '/')} aria-current={atHome ? 'page' : undefined}>
+      <Mark />
+      <span>{profile.name}</span>
+    </a>
+    <nav class="menu" aria-label={text.sections}>
+      <ul>
+        {pages.map((p) => (
+          <li><a href={to(p.href)} data-track={p.track} aria-current={p.key === current ? 'page' : undefined}>{text.nav[p.key]}</a></li>
         ))}
-      </nav>
-    )}
-    <LangSwitch alternates={alternates} />
-    <ThemeSwitch />
+      </ul>
+    </nav>
+    <div class="top-end">
+      <LangSwitch alternates={alternates} />
+      <ThemeSwitch />
+    </div>
   </div>
 </header>

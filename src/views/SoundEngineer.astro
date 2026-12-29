@@ -2,60 +2,73 @@
 /** The sound engineer page, in the language of the address: /sound-engineer/ or /es/sound-engineer/. */
 import Base from '../layouts/Base.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import Panel from '../components/Panel.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Section from '../components/Section.astro';
-import Card from '../components/Card.astro';
+import Embed from '../components/Embed.astro';
+import Arrow from '../components/Arrow.astro';
 import { profile } from '../data/profile';
-import { sound, featured, groups } from '../data/sound';
+import { sound, featured, groups, seconds } from '../data/sound';
 import { t, langOf, localePath, monthYear } from '../i18n';
+import '../styles/media.css';
 
 const lang = langOf(Astro.currentLocale);
 const text = t(lang).sound;
+const longest = Math.max(...groups.flatMap((g) => g.clips.map((c) => seconds(c.length))));
 ---
-<Base title={`${text.title} · ${profile.name}`} description={text.description}>
-  <SiteHeader back nav={[{ label: 'Vimeo', href: sound.vimeo, external: true }]} />
-
-  <main>
-    <Section>
-      <h1>{text.title}<span class="accent">.</span></h1>
+<Base title={`${text.title} · ${profile.name}`} description={text.description} track="sound" social="sound">
+  <SiteHeader track="sound" current="sound" />
+  <main id="content" tabindex="-1" data-track="sound">
+    <Panel track="sound" lines={text.lines} phase={5.1}>
       <p class="lead">{text.intro}</p>
-      <p class="muted">{text.before}</p>
-    </Section>
+      <p>{text.before}</p>
+    </Panel>
 
     <Section title={text.selectedTitle}>
-      <div class="clips">
+      <div class="scenes">
         {featured.map((c) => (
-          <Card variant="media" title={c.title} meta={monthYear(c.date, lang)}>
-            <iframe
-              slot="media"
-              src={`https://player.vimeo.com/video/${c.id}?dnt=1&title=0&byline=0&portrait=0`}
-              title={c.title}
-              loading="lazy"
-              allow="fullscreen; picture-in-picture"
-              allowfullscreen
-            ></iframe>
-          </Card>
+          <figure>
+            <Embed src={`https://player.vimeo.com/video/${c.id}?dnt=1&title=0&byline=0&portrait=0`} title={c.title} label={text.playVideo} still={`/video/${c.id}.webp`} meta={c.length} />
+            <figcaption lang="es">{c.title}</figcaption>
+            <p class="muted">{monthYear(c.date, lang)}</p>
+          </figure>
         ))}
       </div>
     </Section>
 
-    {groups.map((g) => (
-      <Section title={text.groups[g.key]}>
-        <ul class="plain work">
-          {g.clips.map((c) => (
-            <li>
-              <a href={`https://vimeo.com/${c.id}`} rel="noopener" target="_blank">{c.title}</a>
-              <span class="muted"> · {monthYear(c.date, lang)} · {c.length}</span>
-            </li>
-          ))}
-        </ul>
-      </Section>
-    ))}
+    <Section title={text.clipsTitle} note={text.clipsNote}>
+      <div class="cues">
+        {groups.map((g) => (
+          <table>
+            <caption>{text.groups[g.key]}</caption>
+            <colgroup><col /><col class="col-date" /><col class="col-length" /></colgroup>
+            <thead class="visually-hidden"><tr><th scope="col">{text.columns.title}</th><th scope="col">{text.columns.date}</th><th scope="col">{text.columns.length}</th></tr></thead>
+            <tbody>
+              {g.clips.map((c) => (
+                <tr style={`--long:${+((seconds(c.length) / longest) * 100).toFixed(2)}%`}>
+                  <th scope="row" lang="es"><a href={`https://vimeo.com/${c.id}`} rel="noopener" target="_blank">{c.title}</a></th>
+                  <td class="muted">{monthYear(c.date, lang)}</td>
+                  <td>{c.length}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ))}
+      </div>
+      <p class="follow lead">{text.allOnVimeo.before}<a href={sound.vimeo} rel="me noopener" target="_blank">Vimeo</a>{text.allOnVimeo.after}</p>
+    </Section>
 
     <Section>
-      <p>{text.allOnVimeo.before}<a href={sound.vimeo} rel="me noopener" target="_blank">Vimeo</a>{text.allOnVimeo.after} <a href={localePath(lang, '/')}>{text.backToSoftware}</a>.</p>
+      <a class="go" href={localePath(lang, '/')}><Arrow to="left" /> {text.backToSoftware}</a>
     </Section>
   </main>
 
   <SiteFooter />
 </Base>
+
+<script>
+  import { initStretch } from '../scripts/stretch';
+  import { initEmbeds } from '../scripts/embed';
+  document.querySelectorAll<HTMLElement>('[data-stretch]').forEach(initStretch);
+  initEmbeds();
+</script>

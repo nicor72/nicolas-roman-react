@@ -2,38 +2,40 @@
 /** The blog index, in the language of the address: /blog/ or /es/blog/. */
 import Base from '../layouts/Base.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import Panel from '../components/Panel.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Section from '../components/Section.astro';
-import TagList from '../components/TagList.astro';
+import Arrow from '../components/Arrow.astro';
 import { profile } from '../data/profile';
-import { postsListedIn, postPath } from '../data/blog';
+import { postsListedIn, postPath, minutesToRead } from '../data/blog';
 import { t, langOf, locales, formatDate } from '../i18n';
+import '../styles/blog.css';
 
 const lang = langOf(Astro.currentLocale);
 const blog = t(lang).blog;
 const posts = await postsListedIn(lang);
 ---
-<Base title={`${blog.title} · ${profile.name}`} description={blog.description} ogType="website">
-  <SiteHeader back />
-
-  <main>
-    <Section>
-      <h1>{blog.title}<span class="accent">.</span></h1>
+<Base title={`${blog.title} · ${profile.name}`} description={blog.description} ogType="website" track="words" social="blog">
+  <SiteHeader track="words" current="blog" />
+  <main id="content" tabindex="-1" data-track="words">
+    <Panel track="words" lines={[blog.title]} phase={2.2} class="panel-side">
       <p class="lead">{blog.intro}</p>
-    </Section>
+    </Panel>
 
     <Section title={blog.postsTitle}>
       <ul class="plain posts">
         {posts.map((post) => (
           <li>
-            <article lang={post.data.lang}>
-              <h3><a href={postPath(post)} hreflang={post.data.lang === lang ? undefined : post.data.lang}>{post.data.title}</a></h3>
-              <p class="muted meta">
+            <article class="entry covers" lang={post.data.lang}>
+              <p class="entry-meta muted">
                 <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date, post.data.lang)}</time>
-                {post.data.lang !== lang && <span> · {locales[post.data.lang].name}</span>}
+                <span>{minutesToRead(post)} {t(post.data.lang).blog.minutes}</span>
+                {post.data.lang !== lang && <span>{locales[post.data.lang].name}</span>}
               </p>
-              <p>{post.data.description}</p>
-              {post.data.tags.length > 0 && <TagList items={post.data.tags} />}
+              <h3><a class="cover-link" href={postPath(post)} hreflang={post.data.lang === lang ? undefined : post.data.lang}>{post.data.title}</a></h3>
+              <p class="entry-text">{post.data.description}</p>
+              {post.data.tags.length > 0 && <p class="tags muted">{post.data.tags.join(', ')}</p>}
+              <Arrow />
             </article>
           </li>
         ))}
@@ -43,3 +45,8 @@ const posts = await postsListedIn(lang);
 
   <SiteFooter />
 </Base>
+
+<script>
+  import { initStretch } from '../scripts/stretch';
+  document.querySelectorAll<HTMLElement>('[data-stretch]').forEach(initStretch);
+</script>

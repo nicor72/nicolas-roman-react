@@ -1,0 +1,66 @@
+---
+/**
+ * The career as a recording session: one lane per job, study and band, with clips placed by date.
+ * Every clip draws the notes it plays, one bar per year. All of it is HTML and SVG made at build
+ * time; src/scripts/timeline.ts adds the playhead, the sound and the reading of each date.
+ * <Timeline />
+ */
+import { lanes, FIRST_YEAR, YEARS, MONTHS } from '../data/session';
+import { clipArt, ART_HEIGHT } from '../lib/clip-art';
+import { months as monthNames } from '../i18n/config';
+import { t, langOf, localePath } from '../i18n';
+const lang = langOf(Astro.currentLocale);
+const text = t(lang).session;
+const years = Array.from({ length: YEARS }, (_, i) => FIRST_YEAR + i);
+const span = (start: number, end: number) => {
+  const [from, to] = [start, end - 1].map((m) => FIRST_YEAR + Math.floor(m / 12));
+  return from === to ? `${from}` : `${from}–${to}`;
+};
+const share = (n: number) => `${+((n / MONTHS) * 100).toFixed(3)}%`;
+const facts = {
+  firstYear: FIRST_YEAR,
+  months: monthNames[lang],
+  play: text.play,
+  pause: text.pause,
+  quiet: text.quiet,
+  clips: lanes.flatMap((l) => l.clips.map((c) => ({ lane: l.key, start: c.start, end: c.end, name: l.clips.length > 1 ? text.clips[c.key] : text.lanes[l.key] }))),
+};
+---
+<section class="timeline" aria-labelledby="timeline-title" data-timeline={JSON.stringify(facts)}>
+  <h2 class="visually-hidden" id="timeline-title">{text.title}</h2>
+  <div class="timeline-bar">
+    <button class="timeline-play" type="button" aria-label={text.play} hidden>
+      <svg class="is-play" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 3.5v17L20.5 12z" /></svg>
+      <svg class="is-pause" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 4h5v16H5zM14 4h5v16h-5z" /></svg>
+    </button>
+    <p class="timeline-now" hidden><strong data-date></strong><span data-active></span></p>
+    <p class="timeline-hint"><strong>{text.lead}</strong><span>{text.hint}</span></p>
+  </div>
+
+  <div class="lanes" style={`--years:${YEARS}`}>
+    <div class="ruler">
+      <span aria-hidden="true" class="ruler-years">
+        {years.map((y) => <span>{y}</span>)}
+      </span>
+      <input type="range" min="0" max={MONTHS} step="1" value={MONTHS} aria-label={text.position} hidden />
+    </div>
+    {lanes.map((lane) => (
+      <div class="lane" data-track={lane.track} data-lane={lane.key}>
+        <button class="lane-name" type="button" aria-pressed="false" data-mute aria-label={`${text.mute}: ${text.lanes[lane.key]}`} disabled><span>{text.lanes[lane.key]}</span></button>
+        <div class="lane-track">
+          {lane.clips.map((c) => {
+            const art = clipArt(lane.key, c.start, c.end);
+            return (
+              <a class="clip" href={c.href.startsWith('#') ? c.href : localePath(lang, c.href)} style={`left:${share(c.start)};width:${share(c.end - c.start)}`} data-start={c.start} data-end={c.end}>
+                <span class="clip-name">{lane.clips.length > 1 || lane.track !== 'code' ? text.clips[c.key] : <Fragment><span class="visually-hidden">{text.lanes[lane.key]}: </span>{text.clips[c.key]}</Fragment>}</span>
+                <span class="visually-hidden">{`, `}{span(c.start, c.end)}</span>
+                <svg class="clip-art" viewBox={`0 0 ${art.width} ${ART_HEIGHT}`} preserveAspectRatio="none" aria-hidden="true"><path d={art.path} fill="currentColor" /></svg>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    ))}
+    <div class="playhead" aria-hidden="true"><i></i></div>
+  </div>
+</section>

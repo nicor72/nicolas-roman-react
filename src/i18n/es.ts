@@ -11,7 +11,9 @@ export const es: Dict = {
 
   header: {
     home: 'Inicio',
-    sections: 'Secciones',
+    skip: 'Saltar al contenido',
+    sections: 'Menú principal',
+    nav: { software: 'Software', sound: 'Sonido', music: 'Música', blog: 'Blog', contact: 'Contacto' },
     language: 'Idioma',
     toLight: 'Cambiar a modo claro',
     toDark: 'Cambiar a modo oscuro',
@@ -21,14 +23,47 @@ export const es: Dict = {
     guides: 'Guías',
     spacing: 'Guía de espacios',
     components: 'Componentes',
+    pages: 'Páginas',
+    profiles: 'Perfiles',
+  },
+
+  session: {
+    title: 'Línea de tiempo',
+    lead: '22 años, un compás cada uno',
+    play: 'Reproducir la línea de tiempo',
+    pause: 'Pausar',
+    position: 'Posición en la línea de tiempo',
+    hint: 'Cada pista es una parte de mi carrera. Dale play o arrastra la regla.',
+    mute: 'Silenciar',
+    quiet: 'Antes de la primera toma',
+    lanes: {
+      study: 'Estudios',
+      sound: 'Sonido',
+      nidarbox: 'NidarBox',
+      eclass: 'eClass',
+      triceps: 'Triceps MDA',
+      mercadolibre: 'Mercado Libre',
+      music: 'Música',
+    },
+    clips: {
+      duoc: 'Ingeniería en sonido, DuocUC',
+      una: 'Artes digitales y programación, UNA',
+      sound: 'Cine, radio y sonido en vivo',
+      nidarbox: 'Frontend Developer',
+      eclass: 'Full Stack Developer',
+      triceps: 'Software Engineer',
+      mercadolibre: 'Senior Software Engineer',
+      dugongo: 'Dugongo',
+      awatto: 'Awatto',
+    },
   },
 
   home: {
-    nav: { experience: 'Experiencia', stack: 'Stack', contact: 'Contacto', blog: 'Blog' },
     location: 'Santiago, Chile',
     summary:
       'Ingeniero de software con 10 años de experiencia construyendo productos web. Me especializo en frontend con React y TypeScript, y tengo experiencia en backend con Go, Node.js y PHP. Me gusta hacerme cargo del ciclo completo: definir y documentar la solución antes de escribir código. Construir, probar, publicar y monitorear en producción.',
     experience: 'Experiencia',
+    experienceNote: 'Cada nombre es tan ancho como el tiempo que estuve ahí.',
     roles: {
       mercadolibre: {
         title: 'Senior Software Engineer',
@@ -60,6 +95,8 @@ export const es: Dict = {
     },
     before: {
       text: 'Antes del software trabajé en audio (2010–2017): sonido directo y postproducción en 8-47 films en Buenos Aires, operador de radio en Cooperativa y Agricultura, y sonido en vivo para eventos.',
+      title: 'Sonido',
+      years: '2010–2017',
       link: 'Ver mi trabajo en sonido',
     },
     stackTitle: 'Stack',
@@ -83,6 +120,7 @@ export const es: Dict = {
     languages: ['Español (nativo)', 'Inglés (intermedio)'],
     contactTitle: 'Contacto',
     contact: { before: 'La mejor forma de contactarme es por ', after: '.' },
+    blogTitle: 'Blog',
     aboutTitle: 'Más sobre mí',
     musicTitle: 'Música',
     hobby: {
@@ -107,6 +145,8 @@ export const es: Dict = {
     videosTitle: 'Videos en vivo',
     follow: { before: 'Sigue a Awatto en ', and: ' e ', after: '.' },
     showsTitle: 'Últimos shows',
+    playVideo: 'Reproducir video',
+    playSongs: 'Escuchar aquí',
     shows: {
       'lpa-2026-12': {
         venue: 'Bar La Puerta Amarilla',
@@ -151,6 +191,11 @@ export const es: Dict = {
     intro: 'Sonido directo y postproducción de audio, cuando vivía en Buenos Aires.',
     before: 'Antes de pasarme al software en 2017, trabajé como ingeniero en sonido. Estos clips son de 2013 a 2015.',
     selectedTitle: 'Trabajos destacados',
+    lines: ['Ingeniero', 'en Sonido'],
+    playVideo: 'Reproducir video',
+    clipsTitle: 'Todos los clips',
+    clipsNote: 'La barra junto a cada clip es su duración, todas dibujadas a la misma escala.',
+    columns: { title: 'Clip', date: 'Fecha', length: 'Duración' },
     groups: {
       post: 'Diseño sonoro y postproducción',
       location: 'Sonido directo',
@@ -167,7 +212,16 @@ export const es: Dict = {
     intro: 'Guías y notas sobre desarrollo web, herramientas de IA y los proyectos personales que voy armando en el camino.',
     postsTitle: 'Entradas',
     updated: 'Actualizado',
-    allPosts: '← Todas las entradas',
+    allPosts: 'Todas las entradas',
+    contents: 'En esta entrada',
+    copy: 'Copiar',
+    copied: 'Copiado',
+    minutes: 'min de lectura',
+  },
+
+  notFound: {
+    title: 'Aquí no hay nada grabado',
+    text: 'Esta página no existe o cambió de lugar. Estas sí:',
   },
 
   ficcionautas: {
