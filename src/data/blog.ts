@@ -32,3 +32,6 @@ export function translationsOf(post: Post, all: Post[]): Partial<Record<Lang, st
   const twins = post.data.key ? all.filter((p) => p.data.key === post.data.key) : [post];
   return Object.fromEntries(twins.map((p) => [p.data.lang, postPath(p)]));
 }
+
+/** Whole minutes to read a post at 200 words a minute, at least one. Code counts as words. */
+export const minutesToRead = (post: Post) => Math.max(1, Math.round((post.body ?? '').split(/\s+/).length / 200));

@@ -1,0 +1,38 @@
+---
+/**
+ * A title that fills its container edge to edge, each letter with its own width.
+ * Screen readers and search engines get the plain text; the shaped letters are only for the eye.
+ * On a phone each entry of `lines` takes a line of its own. `live` lets the letters react to the
+ * pointer (src/scripts/stretch.ts). With `em` the letters share one width instead of a wave.
+ * <Stretch as="h1" lines={['Nicolás', 'Román']} live />
+ * <Stretch as="h3" lines={['eClass']} em={5} />
+ */
+import { wave, even, total, margins } from '../lib/stretch';
+interface Props {
+  as?: 'h1' | 'h2' | 'h3' | 'p';
+  lines: string[];
+  phase?: number;
+  em?: number;
+  live?: boolean;
+  id?: string;
+  class?: string;
+}
+const { as: Tag = 'h1', lines, phase = 0, em, live = false, id, class: className } = Astro.props;
+const text = lines.join(' ');
+const shaped = em ? even(text, em) : wave(text, phase);
+// Split the shaped letters back into lines, leaving out the spaces between them.
+let at = 0;
+const parts = lines.map((line) => {
+  const letters = shaped.slice(at, at + [...line].length);
+  at += [...line].length + 1;
+  const { left, right } = margins(letters);
+  return { letters, left, sum: total(letters) - left - right };
+});
+const gap = shaped[[...lines[0]].length];
+const edge = margins(shaped);
+const n = (x: number) => +x.toFixed(4);
+---
+<Tag class:list={['stretch', className]} id={id}>
+  <span class="visually-hidden">{text}</span>
+  <span class="stretch-fit" aria-hidden="true" style={`--sum:${n(total(shaped) - edge.left - edge.right)};--left:${n(edge.left)}`} data-stretch={live ? '' : undefined}>{parts.map((p, i) => <Fragment>{i > 0 && <span class="stretch-gap" style={`font-stretch:${gap.w}%`} data-a={gap.a.join()}> </span>}<span class="stretch-line" style={`--sum-line:${n(p.sum)};--left-line:${n(p.left)}`}>{p.letters.map((l) => <span class="l" style={`font-stretch:${l.w}%`} data-a={live ? l.a.join() : undefined}>{l.ch}</span>)}</span></Fragment>)}</span>
+</Tag>

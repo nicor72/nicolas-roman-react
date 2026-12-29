@@ -1,0 +1,48 @@
+---
+/**
+ * The page for an address that does not exist. Netlify shows it for both languages at that same
+ * address, so it speaks both: English first, then Spanish.
+ */
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Stretch from '../components/Stretch.astro';
+import { profile } from '../data/profile';
+import { pages } from '../data/nav';
+import { t, languages, localePath } from '../i18n';
+const homes = { en: '/', es: '/es/' };
+---
+<Base title={`404 · ${profile.name}`} description={`${t('en').notFound.title}. ${t('en').notFound.text}`} noindex alternates={{}}>
+  <SiteHeader alternates={homes} />
+  <main id="content" tabindex="-1" class="wrap lost">
+    <Stretch lines={['404']} phase={0.6} live />
+    <div class="lost-text">
+      {languages.map((lang) => (
+        <section lang={lang}>
+          <h2>{t(lang).notFound.title}</h2>
+          <p>{t(lang).notFound.text}</p>
+          <ul class="plain">
+            {pages.filter((p) => p.track).map((p) => <li><a data-track={p.track} href={localePath(lang, p.href)}>{t(lang).header.nav[p.key]}</a></li>)}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </main>
+  <SiteFooter />
+</Base>
+
+<script>
+  import { initStretch } from '../scripts/stretch';
+  document.querySelectorAll<HTMLElement>('[data-stretch]').forEach(initStretch);
+</script>
+
+<style>
+  .lost { padding-top: var(--space-5); }
+  .lost :global(.stretch-fit) { font-size: min(calc(99.6cqi / var(--sum)), 62svh); }
+  .lost-text { display: grid; gap: var(--space-7) var(--space-6); padding-top: var(--space-6); }
+  .lost-text p { padding-block: var(--space-3); }
+  .lost-text li a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+  @media (min-width: 48rem) {
+    .lost-text { grid-template-columns: 1fr 1fr; }
+  }
+</style>

@@ -1,0 +1,64 @@
+/* The session on the home page (Timeline.astro). */
+.timeline { --name: 9.5rem; --lane: 3.25rem; }
+.timeline-bar { display: flex; align-items: center; gap: var(--space-4); min-height: 56px; margin-bottom: var(--space-3); }
+.timeline-play { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 56px; padding: 0; border: 0; border-radius: 3px; background: var(--text); color: var(--bg); transition: transform 0.12s ease-out, background-color 0.2s, color 0.2s; }
+.timeline-play[hidden] { display: none; }
+.timeline-play svg { width: 26px; height: 26px; }
+.timeline-play:hover { background: var(--sound); color: var(--ink); }
+.timeline-play:active { transform: scale(0.95); }
+.is-pause, .playing .is-play { display: none; }
+.playing .is-pause { display: block; }
+.timeline-now, .timeline-hint { display: grid; line-height: 1.3; }
+.timeline-now[hidden], .timeline-hint[hidden] { display: none; }
+.timeline-bar strong { font: 800 1.375rem/1.1 var(--display); font-stretch: 100%; }
+.timeline-bar span { color: var(--muted); text-wrap: balance; }
+
+.lanes { position: relative; border-block: 2px solid var(--text); }
+.ruler { position: relative; height: 44px; margin-left: var(--name); border-bottom: 1px solid var(--line); }
+.ruler-years { display: grid; grid-template-columns: repeat(var(--years), minmax(0, 1fr)); height: 100%; font-size: 0.8125rem; color: var(--muted); }
+.ruler-years > span { display: flex; align-items: flex-end; padding: 0 0 var(--space-1) var(--space-1); border-left: 1px solid var(--line); }
+/* The slider lies over the ruler. Its thumb is the cap of the playhead; it hangs half out at both ends so the cap sits on the date. */
+.ruler input { position: absolute; z-index: 3; top: 0; left: -14px; width: calc(100% + 28px); height: 44px; margin: 0; appearance: none; background: none; cursor: ew-resize; touch-action: pan-y; }
+.ruler input[hidden] { display: none; }
+.ruler input::-webkit-slider-thumb { appearance: none; width: 28px; height: 44px; background: linear-gradient(var(--text), var(--text)) center top / 16px 20px no-repeat; }
+.ruler input::-moz-range-thumb { width: 28px; height: 44px; border: 0; border-radius: 0; background: linear-gradient(var(--text), var(--text)) center top / 16px 20px no-repeat; }
+.ruler input:focus-visible { outline: none; }
+.ruler input:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--text); outline-offset: 2px; }
+.ruler input:focus-visible::-moz-range-thumb { outline: 3px solid var(--text); outline-offset: 2px; }
+
+.lane { display: grid; grid-template-columns: var(--name) minmax(0, 1fr); height: var(--lane); }
+.lane + .lane { border-top: 1px solid var(--line); }
+.lane-name { position: relative; display: flex; align-items: center; min-width: 0; padding: 0 var(--space-2) 0 var(--space-4); border: 0; background: none; font-weight: 600; font-size: 0.9375rem; line-height: 1.1; text-align: left; opacity: 1; color: inherit; }
+.lane-name::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--track); transition: transform 0.25s var(--ease); transform-origin: left; }
+.lane-name:not(:disabled):hover::before { transform: scaleX(1.6); }
+.lane-name:disabled { cursor: default; }
+.lane-name[aria-pressed="true"] { color: var(--muted); text-decoration: line-through; }
+.lane-name[aria-pressed="true"]::before { transform: scaleX(0.3); }
+.lane-track { position: relative; background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc(100% / var(--years))); }
+.clip { container-type: size; position: absolute; top: 3px; bottom: 3px; overflow: hidden; border-radius: 3px; background: var(--track); color: var(--ink); text-decoration: none; font-size: 0.8125rem; font-weight: 600; line-height: 1; transition: filter 0.2s, opacity 0.25s; }
+.clip:hover { filter: brightness(1.1); }
+.clip:focus-visible { outline-color: var(--text); z-index: 2; }
+.clip-name { position: absolute; top: 0; left: 0; right: 0; padding: var(--space-1) var(--space-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.clip-art { position: absolute; left: 0; right: 0; bottom: 4px; width: 100%; height: calc(100% - 26px); opacity: 0.72; }
+@container (max-width: 5.5rem) { .clip-name { opacity: 0; } .clip-art { height: calc(100% - 12px); } }
+.lane-name[aria-pressed="true"] + .lane-track .clip { opacity: 0.35; }
+/* While it plays, only what sounds now is at full strength. */
+.playing .clip:not(.on) { opacity: 0.42; }
+
+.playhead { position: absolute; z-index: 2; top: 0; bottom: 0; left: var(--name); right: 0; pointer-events: none; }
+.playhead i { position: absolute; top: 0; bottom: 0; left: calc(var(--at, 1) * 100%); width: 2px; margin-left: 0; transform: translateX(-1px); background: var(--text); }
+.timeline:not(.ready) .playhead { display: none; }
+
+/* When a year is too narrow for its number, one in five shows it. */
+@media (max-width: 63.99rem) {
+  .ruler-years > span { font-size: 0; }
+  .ruler-years > span:nth-child(5n + 1) { font-size: 0.8125rem; }
+}
+@media (max-width: 47.99rem) {
+  .timeline { --name: 0rem; --lane: 4rem; }
+  .ruler-years > span { padding: 0; }
+  .lane { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1.75rem 1fr; }
+  .lane-name { padding: 0 var(--space-3); font-size: 0.8125rem; }
+  .clip-name { opacity: 0; }
+  .clip-art { height: calc(100% - 10px); }
+}

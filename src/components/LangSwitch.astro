@@ -15,9 +15,8 @@ const shown = languages.filter((l) => alternates[l]);
 ---
 {shown.length > 1 && (
   <nav class="lang" aria-label={t(lang).header.language}>
-    {shown.map((l, i) => (
+    {shown.map((l) => (
       <>
-        {i > 0 && <span class="muted" aria-hidden="true">/</span>}
         {l === lang ? (
           <span class="current" aria-current="true" title={locales[l].name}>{locales[l].short}</span>
         ) : (

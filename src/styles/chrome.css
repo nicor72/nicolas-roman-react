@@ -1,0 +1,82 @@
+/* Top bar, the same on every page. On a coloured panel it takes the panel's ink. */
+.top { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 var(--space-4); padding-block: var(--space-2); }
+.brand { display: inline-flex; align-items: center; gap: var(--space-3); min-height: 44px; font-weight: 600; line-height: 1.15; text-decoration: none; }
+@media (max-width: 23.99rem) { .brand { font-size: 0.875rem; gap: var(--space-2); } }
+.brand svg { width: 26px; height: 26px; flex: none; }
+.menu { grid-column: 1 / -1; grid-row: 2; }
+.menu ul { list-style: none; display: flex; justify-content: space-between; gap: var(--space-1); }
+.menu a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-1); text-decoration: none; font-size: 0.9375rem; font-weight: 500; }
+/* Each entry carries its track colour as a mark on top, like the strip over a mixer channel. */
+.menu a::before { content: ''; position: absolute; inset: 4px var(--space-1) auto; height: 4px; background: var(--track, currentColor); transform: scaleX(0.35); transform-origin: left; transition: transform 0.35s var(--ease); }
+.menu a:hover::before, .menu a:focus-visible::before, .menu a[aria-current]::before { transform: scaleX(1); }
+.panel .menu a::before { background: currentColor; }
+.menu a[aria-current] { font-weight: 700; }
+.menu a:active, .brand:active { opacity: 0.7; }
+.top-end { display: flex; align-items: center; gap: var(--space-2); }
+.lang { display: flex; align-items: center; font-size: 0.9375rem; }
+.lang > a, .lang > .current { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+.lang a { color: var(--muted); text-decoration: none; }
+.lang a:hover { color: var(--text); text-decoration: underline; }
+.lang .current { font-weight: 700; }
+.lang > a:not(:last-child), .lang > .current:not(:last-child) { min-width: 36px; }
+.theme-switch { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 3px; background: none; color: inherit; transition: transform 0.35s var(--ease); }
+.theme-switch svg { width: 22px; height: 22px; }
+.theme-switch:hover { transform: rotate(18deg); }
+.theme-switch:active { transform: scale(0.9); }
+@media (min-width: 62rem) {
+  .top { grid-template-columns: 1fr auto auto; gap: var(--space-6); padding-block: var(--space-3); }
+  .menu { grid-column: 2; grid-row: 1; }
+  .menu ul { gap: var(--space-5); }
+}
+
+/* The sun or moon shows the mode the switch goes to. */
+.theme-switch .moon { display: none; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .theme-switch .sun { display: none; }
+  :root:not([data-theme="dark"]) .theme-switch .moon { display: block; }
+}
+:root[data-theme="light"] .theme-switch .sun { display: none; }
+:root[data-theme="light"] .theme-switch .moon { display: block; }
+
+/* Profile icons: they lift when pointed at and press in when touched. */
+.links { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.icon { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border: 2px solid var(--line); border-radius: 3px; color: var(--text); text-decoration: none; transition: transform 0.35s var(--ease), background-color 0.2s, color 0.2s, border-color 0.2s; }
+.icon svg { width: 26px; height: 26px; transition: transform 0.35s var(--ease); }
+.icon:hover, .icon:focus-visible { background: var(--text); border-color: var(--text); color: var(--bg); transform: translateY(-4px); }
+.icon:hover svg { transform: scale(1.12); }
+.icon:active { transform: translateY(0) scale(0.94); transition-duration: 0.1s; }
+
+/* The end of every page: the sky the site has always had, with stars at night and clouds by day. */
+.end { position: relative; isolation: isolate; overflow: hidden; margin-top: var(--section); border-top: 2px solid var(--text); }
+.end-body { display: grid; gap: var(--space-7) var(--space-6); padding-block: var(--space-7) var(--space-6); }
+.end h2 { font-size: 1rem; font-family: var(--body); font-weight: 600; font-stretch: normal; color: var(--muted); margin-bottom: var(--space-2); }
+.end nav ul { list-style: none; }
+.end nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration-color: transparent; }
+.end nav a:hover { text-decoration-color: currentColor; }
+.end-pages a { font: 800 1.5rem/1 var(--display); font-stretch: 100%; }
+.end-base { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-5); color: var(--muted); font-size: var(--size-small); padding-top: var(--space-8); }
+@media (min-width: 48rem) {
+  .end-body { grid-template-columns: 2fr 1fr 1fr; padding-top: var(--space-8); }
+}
+.sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.star { position: absolute; width: 3px; height: 3px; background: #fff; opacity: 0.4; }
+/* One star in three twinkles, slowly and never to full white. */
+.star.twinkle { animation: twinkle linear infinite; }
+@keyframes twinkle {
+  0%, 100% { opacity: .25; }
+  45% { opacity: .8; animation-timing-function: ease-out; }
+}
+/* A cloud is a small stack of clips. */
+.cloud { display: none; position: absolute; }
+.cloud i { display: block; height: 14px; border-radius: 3px; background: #fff; margin-bottom: var(--space-1); }
+.cloud.drift { left: 0 !important; animation: drift linear infinite; }
+@keyframes drift {
+  from { transform: translateX(-40vw); }
+  to { transform: translateX(110vw); }
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .star { display: none; }
+  :root:not([data-theme="dark"]) .cloud { display: block; }
+}
+:root[data-theme="light"] .star { display: none; }
+:root[data-theme="light"] .cloud { display: block; }

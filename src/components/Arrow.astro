@@ -1,0 +1,7 @@
+---
+/** An arrow for links. <Arrow /> points right; <Arrow to="left" /> and <Arrow to="out" /> for back and external links. */
+interface Props { to?: 'right' | 'left' | 'out' }
+const { to = 'right' } = Astro.props;
+const turn = { right: 0, left: 180, out: -45 }[to];
+---
+<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M1 8h13M8.5 2.5 14 8l-5.5 5.5" transform={turn ? `rotate(${turn} 8 8)` : undefined} /></svg>

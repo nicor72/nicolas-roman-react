@@ -1,97 +1,172 @@
 ---
 import Base from '../../layouts/Base.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
+import Panel from '../../components/Panel.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import Section from '../../components/Section.astro';
-import Card from '../../components/Card.astro';
-import Tag from '../../components/Tag.astro';
-import TagList from '../../components/TagList.astro';
+import Stretch from '../../components/Stretch.astro';
 import IconLink from '../../components/IconLink.astro';
+import Embed from '../../components/Embed.astro';
+import Arrow from '../../components/Arrow.astro';
 import { profile } from '../../data/profile';
+import { featured } from '../../data/music';
+import '../../styles/media.css';
+import '../../styles/guide.css';
 
 // The guides are only in English, so the EN / ES switch is hidden here.
 const only = { en: Astro.url.pathname };
 
+const tracks = [
+  { track: 'code', name: 'Code', hex: '#6ca6ff', use: 'Software: jobs, stack and links' },
+  { track: 'sound', name: 'Sound', hex: '#ffc83a', use: 'Sound engineering' },
+  { track: 'music', name: 'Music', hex: '#ff7eae', use: 'Bands and songs' },
+  { track: 'words', name: 'Words', hex: '#58d0a2', use: 'Blog' },
+  { track: 'study', name: 'Study', hex: '#f4f7f8', use: 'Studies and these guides' },
+] as const;
+const grounds = [
+  { name: 'Background', token: '--bg', day: '#d5dce0', night: '#131a26' },
+  { name: 'Surface', token: '--surface', day: '#e6ebed', night: '#1e2838' },
+  { name: 'Text', token: '--text', day: '#10151d', night: '#edf1f4' },
+  { name: 'Quiet text', token: '--muted', day: '#444f5b', night: '#a9b5c2' },
+  { name: 'Lines', token: '--line', day: '#a9b4bb', night: '#35425a' },
+];
 const docs = {
-  section: `<Section id="stack" title="Stack">
-  <p>Content</p>
+  stretch: `<Stretch as="h1" lines={['Nicolás', 'Román']} live />
+<Stretch as="h3" lines={['eClass']} em={5} />`,
+  panel: `<SiteHeader track="music" current="music" />
+<main id="content" tabindex="-1">
+  <Panel track="music" lines={['Music']}>
+    <p class="lead">…</p>
+  </Panel>
+</main>`,
+  section: `<Section id="stack" title="Stack" note="Optional, at the right end">
+  …
 </Section>`,
-  card: `<Card title="Mercado Libre" subtitle="Senior Software Engineer" meta="Dec 2021 – Oct 2026">
-  <ul>
-    <li>Built and maintained high-traffic CRM tools.</li>
-  </ul>
-</Card>`,
-  media: `<Card variant="media" title="Diseño sonoro escena de ficción" meta="Aug 2015">
-  <iframe slot="media" src="https://player.vimeo.com/video/135477508" title="…" loading="lazy"></iframe>
-</Card>`,
-  tag: `<Tag>React</Tag>`,
-  tagList: `<TagList items={['React', 'TypeScript', 'GraphQL']} />`,
-  iconLink: `<IconLink label="GitHub" icon="github" href="https://github.com/nicor72" />`,
-  header: `<SiteHeader nav={[{ label: 'Stack', href: '#stack' }]} />
-<SiteHeader back nav={[{ label: 'Vimeo', href: 'https://vimeo.com/nicor72', external: true }]} />`,
-  langSwitch: `<LangSwitch />
-<LangSwitch alternates={{ en: '/blog/fooocus-colab-agent/', es: '/es/blog/fooocus-colab-agente/' }} />`,
-  footer: `<SiteFooter />`,
+  timeline: `<Timeline />`,
+  embed: `<Embed
+  src="https://www.youtube-nocookie.com/embed/ID"
+  title="Ciclo Nuevo"
+  label="Play video"
+  still="/video/ID.webp"
+  meta="2:51"
+/>`,
+  icon: `<IconLink label="GitHub" icon="github" href="https://github.com/nicor72" />`,
+  chrome: `<SiteHeader current="blog" alternates={{ en: '/blog/a/', es: '/es/blog/b/' }} />
+<SiteFooter />`,
 };
+const clip = featured[1];
 ---
-<Base title={`Components · ${profile.name}`} description="The Astro components of nicolasroman.com: what each one is for, its props and how to use it, with a live example." noindex alternates={only}>
-  <SiteHeader back alternates={only} nav={[{ label: 'Spacing guide', href: '/styleguide/spacing/' }]} />
-  <main>
-    <Section>
-      <h1>Components<span class="accent">.</span></h1>
-      <p class="lead">The site is built from a few Astro components in <code>src/components/</code>. Content comes from <code>src/data/</code>, so a page only maps data to components. Each component already follows the <a href="/styleguide/spacing/">spacing guide</a>, so a page never adds its own margins.</p>
+<Base title={`Components · ${profile.name}`} description="The design system of nicolasroman.com: its colours, its type and its Astro components, each with a live example and the code to use it." noindex alternates={only} track="study">
+  <SiteHeader track="study" alternates={only} />
+  <main id="content" tabindex="-1" data-track="study">
+    <Panel track="study" lines={['Components']} phase={0.4}>
+      <p class="lead">The site is a recording session: every kind of work is a track with its own colour, and time runs from left to right.</p>
+      <p>This page holds the colours, the type and the components of <code>src/components/</code>. <a href="/styleguide/spacing/">See the spacing guide <Arrow /></a></p>
+    </Panel>
+
+    <Section title="Track colours" note="The same by day and by night, always with ink on top.">
+      <ul class="plain swatches">
+        {tracks.map((c) => (
+          <li class="swatch on-track" data-track={c.track}><h3>{c.name}</h3><p>{c.use}</p><code>{c.hex}</code></li>
+        ))}
+      </ul>
+    </Section>
+
+    <Section title="Day and night">
+      <div class="table" tabindex="0" role="region" aria-label="Colours by day and by night">
+        <table>
+          <thead><tr><th scope="col">Role</th><th scope="col">Token</th><th scope="col">Day</th><th scope="col">Night</th></tr></thead>
+          <tbody>{grounds.map((g) => (
+            <tr>
+              <th scope="row">{g.name}</th><td><code>{g.token}</code></td>
+              <td><i class="chip" style={`background:${g.day}`}></i> <code>{g.day}</code></td>
+              <td><i class="chip" style={`background:${g.night}`}></i> <code>{g.night}</code></td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </Section>
+
+    <Section title="Type" note="Two open source families, 56 KB in all, served from the site.">
+      <div class="faces">
+        <div>
+          <p class="face-widths display" aria-hidden="true"><span style="font-stretch:50%">Anybody</span><span style="font-stretch:75%">Anybody</span><span style="font-stretch:100%">Anybody</span><span style="font-stretch:125%">Anybody</span><span style="font-stretch:150%">Anybody</span></p>
+          <p><strong>Anybody</strong> is for titles, in one weight. Its width goes from 50 to 150, and that is what the site plays with: a title fills its column, and the name of a job lasts as long as the job did.</p>
+        </div>
+        <div>
+          <p class="face-body" aria-hidden="true">Archivo 400, <b>Archivo 700</b></p>
+          <p><strong>Archivo</strong> is for reading and for labels, with figures of one width so that dates and lengths line up.</p>
+        </div>
+      </div>
+    </Section>
+
+    <Section title="Stretch">
+      <div class="spec">
+        <p>A title that fills its container. The widths are worked out when the site is built, so it fits with no script. With <code>live</code> the letters move with the pointer and, on the home page, with the music. Screen readers get the plain word.</p>
+        <div class="example"><Stretch as="p" lines={['Santiago']} phase={2} live /></div>
+        <pre tabindex="0"><code set:text={docs.stretch} /></pre>
+      </div>
+    </Section>
+
+    <Section title="Panel">
+      <div class="spec">
+        <p>The coloured top of every inner page, like the one above. It holds the top bar, the title and the introduction. <code>track</code> gives the colour.</p>
+        <pre tabindex="0"><code set:text={docs.panel} /></pre>
+      </div>
     </Section>
 
     <Section title="Section">
-      <p>A block of the page: the centered column, 64px above it, and an optional heading 16px above the content. Props: <code>id</code>, <code>title</code>, <code>class</code>, all optional.</p>
-      <pre><code set:text={docs.section} /></pre>
-    </Section>
-
-    <Section title="Card">
-      <p>A titled box for one item. Props: <code>title</code> (required), <code>subtitle</code>, <code>meta</code> (right side, for dates), and <code>variant</code>: <code>surface</code> (default) or <code>media</code>.</p>
-      <div class="example">
-        <Card title="Mercado Libre" subtitle="Senior Software Engineer" meta="Dec 2021 – Oct 2026">
-          <ul><li>Built and maintained high-traffic CRM tools for resolving customer experience cases.</li><li>Code owner of several apps.</li></ul>
-        </Card>
+      <div class="spec">
+        <p>The page column with a ruled heading, like this one. <code>note</code> goes at the other end of the rule.</p>
+        <pre tabindex="0"><code set:text={docs.section} /></pre>
       </div>
-      <pre><code set:text={docs.card} /></pre>
-      <p>With <code>variant="media"</code> the card has no box: the media goes in the <code>media</code> slot and the title sits 8px below it. Used for the videos on <a href="/sound-engineer/">/sound-engineer</a>.</p>
-      <pre><code set:text={docs.media} /></pre>
     </Section>
 
-    <Section title="Tag and TagList">
-      <p>A rounded label for a skill or tool. <code>TagList</code> takes <code>items</code> (a list of text) and wraps them with 8px between tags.</p>
-      <div class="example"><Tag>React</Tag></div>
-      <pre><code set:text={docs.tag} /></pre>
-      <div class="example"><TagList items={['React', 'TypeScript', 'GraphQL']} /></div>
-      <pre><code set:text={docs.tagList} /></pre>
+    <Section title="Timeline">
+      <div class="spec">
+        <p>The session on the <a href="/">home page</a>. Its clips come from <code>src/data/session.ts</code> and its notes from <code>src/scripts/session-music.ts</code>: what a clip draws is what it plays. One year is one bar at 132 beats per minute, so 22 years last 40 seconds.</p>
+        <pre tabindex="0"><code set:text={docs.timeline} /></pre>
+      </div>
+    </Section>
+
+    <Section title="Embed">
+      <div class="spec">
+        <p>A still that turns into the player when clicked. Nothing loads from YouTube, Vimeo or SoundCloud before that, and without a script the link opens the player.</p>
+        <div class="example" data-track="music"><Embed src={`https://www.youtube-nocookie.com/embed/${clip.id}`} title={clip.title} label="Play video" still={`/video/${clip.id}.webp`} meta={clip.length} /></div>
+        <pre tabindex="0"><code set:text={docs.embed} /></pre>
+      </div>
     </Section>
 
     <Section title="IconLink">
-      <p>An icon-only link. <code>label</code> is read by screen readers and shown as a tooltip; <code>icon</code> is one of <code>linkedin</code>, <code>github</code>, <code>gitlab</code> or <code>notebook</code>. Links to other sites open in a new tab; <code>external=&#123;false&#125;</code> keeps an internal link, like the blog, in the same tab. It lifts a little and turns teal on hover, and presses in when touched.</p>
-      <div class="example"><IconLink label="GitHub" icon="github" href="https://github.com/nicor72" /></div>
-      <pre><code set:text={docs.iconLink} /></pre>
+      <div class="spec">
+        <p>An icon with an accessible name. It lifts when pointed at and presses in when touched.</p>
+        <div class="example"><IconLink label="GitHub" icon="github" href="https://github.com/nicor72" /></div>
+        <pre tabindex="0"><code set:text={docs.icon} /></pre>
+      </div>
     </Section>
 
     <Section title="SiteHeader and SiteFooter">
-      <p><code>SiteHeader</code> shows the name on the home page. With <code>back</code> it shows a Home link first, for inner pages; on a Spanish page it reads Inicio and goes to <code>/es/</code>. <code>nav</code> takes links; add <code>external: true</code> for links that leave the site. The EN / ES switch sits at its right end, 24px after the menu. The top bar always ends with the EN / ES switch and <code>ThemeSwitch</code>, a 44px sun or moon button that switches between light and dark mode; with no choice saved, the page follows the device. <code>SiteFooter</code> has no props and links to these two guides.</p>
-      <pre><code set:text={docs.header} /></pre>
-      <pre><code set:text={docs.footer} /></pre>
-    </Section>
-
-    <Section title="LangSwitch">
-      <p>EN / ES in the top bar. The current language is plain teal text; the other one is a link to the same page in that language, in the same tab. By default it swaps the <code>/es/</code> prefix of the address; pass <code>alternates</code> when the other version has another address, as blog posts do. It hides itself when the page exists in one language only, like these guides. <code>SiteHeader</code> already includes it.</p>
-      <pre><code set:text={docs.langSwitch} /></pre>
+      <div class="spec">
+        <p>The same menu on every page, from <code>src/data/nav.ts</code>. <code>current</code> marks the entry of the page. Pages whose translation has another address, like blog posts, pass <code>alternates</code>. The footer carries the sky: stars at night and clouds by day.</p>
+        <pre tabindex="0"><code set:text={docs.chrome} /></pre>
+      </div>
     </Section>
 
     <Section title="Adding a page">
-      <ul class="plain">
-        <li>Put the facts that read the same in every language in a file under <code>src/data/</code>, and the texts in <code>src/i18n/en.ts</code> and <code>src/i18n/es.ts</code>, under the same keys.</li>
-        <li>Create the page under <code>src/views/</code> with <code>Base</code>, <code>SiteHeader back</code>, one <code>Section</code> per block and <code>SiteFooter</code>. It reads its language with <code>langOf(Astro.currentLocale)</code> and its texts with <code>t(lang)</code>.</li>
-        <li>Add two short files that show it: one under <code>src/pages/</code> and one under <code>src/pages/es/</code>, like <code>music.astro</code>.</li>
-        <li>Run <code>npm test</code>: it builds the site and checks the SEO tags, that both dictionaries have the same keys, and the spacing scale.</li>
-      </ul>
+      <ol class="rules">
+        <li>Put the facts that read the same in every language in <code>src/data/</code>, and the texts in <code>src/i18n/en.ts</code> and <code>src/i18n/es.ts</code>, under the same keys.</li>
+        <li>Create the page in <code>src/views/</code> with <code>Base</code>, <code>Panel</code>, one <code>Section</code> per subject and <code>SiteFooter</code>.</li>
+        <li>Add the two short files that show it, in <code>src/pages/</code> and <code>src/pages/es/</code>, and its entry in <code>src/data/nav.ts</code>.</li>
+        <li>Run <code>npm test</code>: it builds the site and checks the links, both languages, the spacing, the contrast and the tags for search engines.</li>
+      </ol>
     </Section>
   </main>
   <SiteFooter />
 </Base>
+
+<script>
+  import { initStretch } from '../../scripts/stretch';
+  import { initEmbeds } from '../../scripts/embed';
+  document.querySelectorAll<HTMLElement>('[data-stretch]').forEach(initStretch);
+  initEmbeds();
+</script>

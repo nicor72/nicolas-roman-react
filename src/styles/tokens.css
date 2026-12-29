@@ -1,0 +1,93 @@
+/* Tokens of the site: type, colour and space. The guides at /styleguide/ show them all. */
+@font-face {
+  font-family: Anybody;
+  src: url('/fonts/anybody-800-wdth.woff2') format('woff2');
+  font-weight: 800;
+  font-stretch: 50% 150%;
+  font-display: swap;
+}
+@font-face {
+  font-family: Archivo;
+  src: url('/fonts/archivo-400-700.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  --display: Anybody, 'Arial Black', system-ui, sans-serif;
+  --body: Archivo, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Night. Day is below. */
+  --bg: #131a26;
+  --surface: #1e2838;
+  --text: #edf1f4;
+  --muted: #a9b5c2;
+  --line: #35425a;
+
+  /* Tracks: one colour per kind of work, the same by day and by night, always with --ink on top. */
+  --ink: #10151d;
+  --code: #6ca6ff;
+  --sound: #ffc83a;
+  --music: #ff7eae;
+  --words: #58d0a2;
+  --study: #f4f7f8;
+
+  /* Space: every margin, padding and gap uses one of these. 1rem = 16px. */
+  --space-1: 0.25rem; /*   4px */
+  --space-2: 0.5rem;  /*   8px */
+  --space-3: 0.75rem; /*  12px */
+  --space-4: 1rem;    /*  16px */
+  --space-5: 1.5rem;  /*  24px */
+  --space-6: 2rem;    /*  32px */
+  --space-7: 3rem;    /*  48px */
+  --space-8: 4rem;    /*  64px */
+  --space-9: 6rem;    /*  96px */
+  --space-10: 8rem;   /* 128px */
+  /* The side margin of the page and the space between sections, by screen width. */
+  --gutter: var(--space-4);
+  --section: var(--space-9);
+
+  /* Type sizes. Titles that fill their column get theirs from Stretch.astro. */
+  --size-small: 0.875rem;
+  --size-body: 1.0625rem;
+  --size-lead: clamp(1.1875rem, 1.05rem + 0.6vw, 1.5rem);
+  --size-title: clamp(1.75rem, 1.3rem + 2vw, 3rem);
+  --size-post: clamp(2.25rem, 1.2rem + 4.4vw, 5rem);
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: dark light;
+}
+@media (min-width: 48rem) {
+  :root { --gutter: var(--space-6); --section: var(--space-10); }
+}
+@media (min-width: 90rem) {
+  :root { --gutter: var(--space-7); }
+}
+
+/* Day follows the device, unless the visitor picked a mode with the switch (data-theme on <html>). */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #d5dce0;
+    --surface: #e6ebed;
+    --text: #10151d;
+    --muted: #444f5b;
+    --line: #a9b4bb;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #d5dce0;
+  --surface: #e6ebed;
+  --text: #10151d;
+  --muted: #444f5b;
+  --line: #a9b4bb;
+  color-scheme: light;
+}
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* A track colour for an element and what is inside it. */
+[data-track="code"] { --track: var(--code); }
+[data-track="sound"] { --track: var(--sound); }
+[data-track="music"] { --track: var(--music); }
+[data-track="words"] { --track: var(--words); }
+[data-track="study"] { --track: var(--study); }

@@ -6,7 +6,7 @@
  */
 export type Theme = 'light' | 'dark';
 export const STORAGE_KEY = 'theme';
-export const THEME_COLORS: Record<Theme, string> = { dark: '#1a202c', light: '#d6e8f5' };
+export const THEME_COLORS: Record<Theme, string> = { dark: '#131a26', light: '#d5dce0' };
 
 export function parseTheme(value: string | null | undefined): Theme | null {
   return value === 'light' || value === 'dark' ? value : null;
@@ -32,7 +32,8 @@ function readSaved(): Theme | null {
 function apply(theme: Theme) {
   const root = document.documentElement;
   root.dataset.theme = theme;
-  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
+  // Pages with a coloured panel keep its colour in the browser bar in both modes, so their tag has no media.
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"][media]').forEach((m) => {
     m.content = THEME_COLORS[theme];
   });
 }

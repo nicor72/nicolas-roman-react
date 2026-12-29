@@ -1,4 +1,4 @@
-// The spacing scale and where each step is used. global.css defines the tokens.
+// The spacing scale and where each step is used. src/styles/tokens.css defines the tokens.
 export const scale = [
   { token: '--space-1', px: 4 },
   { token: '--space-2', px: 8 },
@@ -8,79 +8,75 @@ export const scale = [
   { token: '--space-6', px: 32 },
   { token: '--space-7', px: 48 },
   { token: '--space-8', px: 64 },
+  { token: '--space-9', px: 96 },
+  { token: '--space-10', px: 128 },
+];
+
+/** Two tokens change with the width of the window; everything else stays the same. */
+export const fluid = [
+  { token: '--gutter', use: 'Side margin of the page', phone: 16, tablet: 32, wide: 48 },
+  { token: '--section', use: 'Space above each section', phone: 96, tablet: 128, wide: 128 },
 ];
 
 export const rules = [
-  'Sections are 64px apart, from the last element of one section to the next heading.',
-  'A section heading sits 16px above its content.',
-  'Paragraphs and text blocks are 16px apart.',
-  'List items are 8px apart inside cards and 12px apart in plain lists.',
-  'The page has a 24px side margin at every width.',
-  'Browser default margins are reset to 0, so every space is set on purpose.',
-  'Menu, language, back and footer links are 44px tall to tap, the minimum Apple sets for touch.',
+  'Every margin, padding and gap is a token. A test reads all the styles and fails on any other value.',
+  'Space goes above things, never below, so two margins never meet.',
+  'Close things belong together: 4 to 12px inside a group, 24 to 32px between groups, 64px or more between subjects.',
+  'Text lines up with the page column or with a year on the timeline, never in between.',
+  'Anything to tap is at least 44px tall. The one exception is the track names of the timeline on a phone, at 28px.',
 ];
 
 export const elements: { area: string; items: { name: string; px: string; token: string }[] }[] = [
   {
-    area: 'Header',
+    area: 'Top bar and coloured panel',
     items: [
-      { name: 'Above and below the header (plus the 44px tap area of the links)', px: '16', token: '--space-4' },
-      { name: 'Side margin', px: '24', token: '--space-5' },
-      { name: 'Between menu links (8px gap and 4px on each side of a link)', px: '16', token: '--space-2 + 2 × --space-1' },
-      { name: 'Menu to the EN / ES switch', px: '24', token: '--space-5' },
-      { name: 'Between EN, / and ES (each centered in a 32px-wide tap area)', px: 'about 6', token: '—' },
-    ],
-  },
-  {
-    area: 'Hero',
-    items: [
-      { name: 'Padding top and bottom', px: '64', token: '--space-8' },
-      { name: 'Title to location', px: '8', token: '--space-2' },
-      { name: 'Location to summary', px: '24', token: '--space-5' },
-      { name: 'Summary to icons', px: '32', token: '--space-6' },
-      { name: 'Between icons', px: '32', token: '--space-6' },
-      { name: 'Bottom of hero to the next heading', px: '64', token: '--space-8' },
+      { name: 'Above and below the bar', px: '8, or 12 on wide screens', token: '--space-2 / --space-3' },
+      { name: 'Between menu entries, wide screens', px: '24', token: '--space-5' },
+      { name: 'Panel, above and below its text', px: '48, or 64 from 768px', token: '--space-7 / --space-8' },
+      { name: 'Panel title to its text', px: '32', token: '--space-6' },
     ],
   },
   {
     area: 'Section',
     items: [
-      { name: 'Last element to the next heading', px: '64', token: '--space-8' },
-      { name: 'Heading to content', px: '16', token: '--space-4' },
-      { name: 'Subheading to content', px: '8', token: '--space-2' },
-      { name: 'Between subsections', px: '24', token: '--space-5' },
-      { name: 'Last section to footer', px: '64', token: '--space-8' },
-      { name: 'Footer to the bottom edge', px: '48', token: '--space-7' },
+      { name: 'Above the rule', px: '96, or 128 from 768px', token: '--section' },
+      { name: 'Rule to heading', px: '16', token: '--space-4' },
+      { name: 'Heading to content', px: '32', token: '--space-6' },
     ],
   },
   {
-    area: 'Card',
+    area: 'Timeline',
     items: [
-      { name: 'Padding top and bottom', px: '16', token: '--space-4' },
-      { name: 'Padding left and right', px: '24', token: '--space-5' },
-      { name: 'Between cards', px: '16', token: '--space-4' },
-      { name: 'Title line to content', px: '12', token: '--space-3' },
-      { name: 'Between bullet points', px: '8', token: '--space-2' },
-      { name: 'Bullet indent', px: '24', token: '--space-5' },
-      { name: 'Media to caption', px: '8', token: '--space-2' },
-      { name: 'Between media cards', px: '24', token: '--space-5' },
+      { name: 'Play bar to ruler', px: '12', token: '--space-3' },
+      { name: 'Play button to its text', px: '16', token: '--space-4' },
+      { name: 'Clip name, sides', px: '8', token: '--space-2' },
     ],
   },
   {
-    area: 'Tags',
+    area: 'Experience',
     items: [
-      { name: 'Between stack groups', px: '16', token: '--space-4' },
-      { name: 'Group name to tags', px: '8', token: '--space-2' },
-      { name: 'Between tags', px: '8', token: '--space-2' },
-      { name: 'Tag padding', px: '4 / 12', token: '--space-1 / --space-3' },
+      { name: 'Between jobs', px: '64, or 48 on wide screens', token: '--space-8 / --space-7' },
+      { name: 'Name to job title', px: '16', token: '--space-4' },
+      { name: 'Each side of the line between points', px: '12', token: '--space-3' },
     ],
   },
   {
-    area: 'Lists and columns',
+    area: 'Videos and posters',
     items: [
-      { name: 'Between plain list items', px: '12', token: '--space-3' },
-      { name: 'Between the two columns', px: '32', token: '--space-6' },
-      { name: 'Header to first heading on inner pages', px: '56 (24 + 32)', token: '--space-5 + --space-6' },
+      { name: 'Between videos, side by side', px: '24', token: '--space-5' },
+      { name: 'Between rows of videos', px: '32', token: '--space-6' },
+      { name: 'Video to caption', px: '12', token: '--space-3' },
+      { name: 'Between posters', px: '24', token: '--space-5' },
+      { name: 'Poster to its date', px: '16', token: '--space-4' },
+    ],
+  },
+  {
+    area: 'Blog post',
+    items: [
+      { name: 'Between paragraphs', px: '24', token: '--space-5' },
+      { name: 'Above a chapter heading', px: '64', token: '--space-8' },
+      { name: 'Heading to text', px: '16', token: '--space-4' },
+      { name: 'Between list items', px: '8', token: '--space-2' },
     ],
   },
 ];

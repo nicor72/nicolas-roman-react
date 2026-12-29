@@ -3,18 +3,21 @@
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import Panel from '../components/Panel.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import TagList from '../components/TagList.astro';
+import Arrow from '../components/Arrow.astro';
 import { profile } from '../data/profile';
-import { publishedPosts, translationsOf, type Post } from '../data/blog';
+import { publishedPosts, translationsOf, minutesToRead, type Post } from '../data/blog';
 import { t, localePath, formatDate } from '../i18n';
+import '../styles/blog.css';
 
 interface Props {
   post: Post;
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const chapters = headings.filter((h) => h.depth === 2);
 const { title, description, date, updated, lang, tags } = post.data;
 const text = t(lang).blog;
 const url = new URL(Astro.url.pathname, Astro.site).href;
@@ -39,25 +42,36 @@ const postLd = {
   keywords: tags.join(', '),
 };
 ---
-<Base title={`${title} · ${profile.name}`} description={description} ogType="article" ld={postLd} alternates={translations}>
-  <SiteHeader back nav={[{ label: text.title, href: blogPath }]} alternates={alternates} />
+<Base title={`${title} · ${profile.name}`} description={description} ogType="article" ld={postLd} alternates={translations} track="words" social="blog">
+  <SiteHeader track="words" current="blog" alternates={alternates} />
+  <main id="content" tabindex="-1" data-track="words">
+    <Panel track="words" class="panel-post">
+      <h1 slot="title" class="display">{title}</h1>
+      <p class="lead">{description}</p>
+      <p class="post-meta">
+        <span><time datetime={day(date)}>{formatDate(date, lang)}</time></span>
+        {updated && <span>{text.updated} <time datetime={day(updated)}>{formatDate(updated, lang)}</time></span>}
+        <span>{minutesToRead(post)} {text.minutes}</span>
+        {tags.length > 0 && <span>{tags.join(', ')}</span>}
+      </p>
+    </Panel>
 
-  <main>
-    <article class="wrap post">
-      <header class="post-head">
-        <h1>{title}</h1>
-        <p class="muted meta">
-          <time datetime={day(date)}>{formatDate(date, lang)}</time>
-          {updated && <span> · {text.updated} <time datetime={day(updated)}>{formatDate(updated, lang)}</time></span>}
-        </p>
-        {tags.length > 0 && <TagList items={tags} />}
-      </header>
-      <div class="prose">
+    <div class="wrap post">
+      <nav class="chapters" aria-labelledby="chapters">
+        <h2 id="chapters">{text.contents}</h2>
+        <ol class="plain">{chapters.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </nav>
+      <article class="prose" data-copy={text.copy} data-copied={text.copied}>
         <Content />
-      </div>
-      <p class="post-end"><a href={blogPath}>{text.allPosts}</a></p>
-    </article>
+      </article>
+      <p class="post-end"><a class="go" href={blogPath}><Arrow to="left" /> {text.allPosts}</a></p>
+    </div>
   </main>
 
   <SiteFooter />
 </Base>
+
+<script>
+  import { initPost } from '../scripts/post';
+  initPost();
+</script>

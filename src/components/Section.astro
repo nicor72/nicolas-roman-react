@@ -1,16 +1,23 @@
 ---
 /**
- * A page section: centered column, 64px above (--space-8), optional h2 with 16px below it.
+ * A page section: the page column, a ruled heading and an optional note at its right end.
  * <Section id="stack" title="Stack">…</Section>
+ * <Section title="Every clip" note="Drawn to the same scale.">…</Section>
  */
 interface Props {
   id?: string;
   title?: string;
+  note?: string;
   class?: string;
 }
-const { id, title, class: className } = Astro.props;
+const { id, title, note, class: className } = Astro.props;
 ---
 <section id={id} class:list={['wrap', className]}>
-  {title && <h2>{title}</h2>}
+  {title && (
+    <div class="section-head">
+      <h2>{title}</h2>
+      {note && <p class="section-note">{note}</p>}
+    </div>
+  )}
   <slot />
 </section>

@@ -1,0 +1,97 @@
+*, ::before, ::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--space-5); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 var(--size-body)/1.55 var(--body);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+p, ul, ol, dl, dd, figure, pre, blockquote, h1, h2, h3, h4 { margin: 0; }
+ul, ol { padding: 0; }
+img, svg, video { display: block; max-width: 100%; }
+img { height: auto; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+::selection { background: var(--track, var(--sound)); color: var(--ink); }
+
+a { color: inherit; text-decoration-line: underline; text-decoration-thickness: 2px; text-decoration-color: var(--track, var(--code)); text-underline-offset: 0.22em; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; border-radius: 2px; }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.plain { list-style: none; }
+.muted { color: var(--muted); }
+.lead { font-size: var(--size-lead); line-height: 1.38; max-width: 38ch; text-wrap: pretty; }
+
+/* The page column: the whole window less the side margins, up to a very wide screen. */
+.wrap { width: 100%; max-width: 110rem; margin-inline: auto; padding-inline: var(--gutter); }
+main > section { padding-top: var(--section); }
+
+.skip { position: fixed; z-index: 10; top: var(--space-2); left: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--text); color: var(--bg); transform: translateY(-200%); }
+.skip:focus { transform: none; }
+
+/* Titles */
+h2, h3, .display { font-family: var(--display); font-weight: 800; line-height: 1; text-wrap: balance; }
+h2 { font-size: var(--size-title); font-stretch: 118%; }
+h3 { font-size: 1.375rem; line-height: 1.12; font-stretch: 96%; }
+
+/* A title that fills its column (Stretch.astro). --sum is its length in em. */
+.stretch { container-type: inline-size; font-variant-numeric: normal; font-family: var(--display); font-weight: 800; }
+.stretch-fit { display: block; font-size: calc(99.6cqi / var(--sum)); line-height: 0.92; white-space: pre; text-indent: calc(var(--left) * -1em); font-kerning: none; font-feature-settings: 'liga' 0; user-select: none; }
+@media (max-width: 47.99rem) {
+  .stretch-line { display: block; font-size: calc(99.6cqi / var(--sum-line)); text-indent: calc(var(--left-line) * -1em); }
+  .stretch-gap { display: none; }
+}
+
+/* Panel: the coloured top of an inner page. It holds the top bar, the title and the introduction. */
+.panel { background: var(--track); color: var(--ink); --muted: #10151dcc; --line: #10151d59; --text: var(--ink); }
+.panel a { text-decoration-color: currentColor; }
+.panel-body { display: grid; gap: var(--space-6); padding-block: var(--space-7) var(--space-7); }
+.panel-text { display: grid; gap: var(--space-4) var(--space-6); }
+@media (min-width: 48rem) {
+  .panel-body { padding-block: var(--space-8) var(--space-8); }
+  .panel-text { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Section heading: a rule over the title, and an optional note at the other end. */
+.section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-2) var(--space-6); border-top: 2px solid var(--text); padding-top: var(--space-4); }
+.section-head + * { margin-top: var(--space-6); }
+.section-note { color: var(--muted); max-width: 44ch; text-wrap: balance; }
+
+/* Arrow and play marks */
+.arrow { display: inline-block; width: 0.8em; height: 0.8em; transition: transform 0.35s var(--ease); }
+a:hover .arrow, a:focus-visible .arrow { transform: translateX(0.25em); }
+
+/* A link that reads as a button: 44px tall or more. */
+.go { display: inline-flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-2) var(--space-5); background: var(--text); color: var(--bg); text-decoration: none; font-weight: 600; border-radius: 3px; transition: transform 0.12s ease-out; }
+.go:active { transform: scale(0.97); }
+.on-track { background: var(--track); color: var(--ink); --text: var(--ink); --bg: var(--track); --muted: #10151dcc; --line: #10151d59; }
+
+/* A block that is one big link: the link's text stays a real link and its area covers the block. */
+.covers { position: relative; }
+.cover-link { font-weight: 700; text-decoration-color: currentColor; }
+.cover-link::after { content: ''; position: absolute; inset: 0; }
+.cover-link:focus-visible { outline: none; }
+.covers:focus-within:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: -8px; }
+.covers:hover .arrow { transform: translateX(0.25em); }
+
+/* Code */
+code { font: 0.9em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+:not(pre) > code { background: var(--surface); padding: 0 var(--space-1); border-radius: 2px; }
+pre { overflow-x: auto; padding: var(--space-5); border-radius: 3px; background: #10151d !important; color: #e6edf3; font-size: 0.9375rem; line-height: 1.55; tab-size: 2; }
+.panel :not(pre) > code { background: #10151d1f; }
+
+/* Pages cross-fade when the browser can do it. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.22s; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  @view-transition { navigation: none; }
+}
+
+/* A name or a pair of years that reads badly when a line breaks inside it. */
+.nowrap { white-space: nowrap; }

@@ -1,54 +1,70 @@
 ---
 import Base from '../../layouts/Base.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
+import Panel from '../../components/Panel.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import Section from '../../components/Section.astro';
+import Arrow from '../../components/Arrow.astro';
 import { profile } from '../../data/profile';
+import { scale, fluid, rules, elements } from '../../data/spacing';
+import '../../styles/guide.css';
 
 // The guides are only in English, so the EN / ES switch is hidden here.
 const only = { en: Astro.url.pathname };
-import { scale, rules, elements } from '../../data/spacing';
 ---
-<Base title={`Spacing guide · ${profile.name}`} description="The spacing scale of nicolasroman.com: eight steps from 4 to 64px, the rules for using them and the value of every element." noindex alternates={only}>
-  <SiteHeader back alternates={only} nav={[{ label: 'Components', href: '/styleguide/components/' }]} />
-  <main>
-    <Section>
-      <h1>Spacing guide<span class="accent">.</span></h1>
-      <p class="lead">Every margin, padding and gap on this site uses one of eight steps. The tokens live in <code>src/styles/global.css</code>, and a test fails if a value off the scale is added.</p>
-    </Section>
+<Base title={`Spacing guide · ${profile.name}`} description="The spacing scale of nicolasroman.com: ten steps from 4 to 128px, the rules for using them and the value of every element." noindex alternates={only} track="study">
+  <SiteHeader track="study" alternates={only} />
+  <main id="content" tabindex="-1" data-track="study">
+    <Panel track="study" lines={['Spacing', 'guide']} phase={4}>
+      <p class="lead">Every margin, padding and gap on this site is one of ten steps.</p>
+      <p>The tokens live in <code>src/styles/tokens.css</code>, and a test fails if any style uses another value. <a href="/styleguide/components/">See the components <Arrow /></a></p>
+    </Panel>
 
     <Section title="Scale">
       <ul class="plain scale">
         {scale.map((s) => (
           <li>
+            <span class="scale-px display">{s.px}</span>
+            <span class="scale-bar" style={`width:min(100%,${s.px * 4}px)`}><i style={`width:${s.px}px`}></i></span>
             <code>{s.token}</code>
-            <span class="muted">{s.px}px</span>
-            <span class="bar" style={`width:${s.px}px`}></span>
           </li>
         ))}
       </ul>
     </Section>
 
-    <Section title="Rules">
-      <ul class="plain">{rules.map((r) => <li>{r}</li>)}</ul>
+    <Section title="By screen width">
+      <div class="table" tabindex="0" role="region" aria-label="Tokens by screen width">
+        <table>
+          <thead><tr><th scope="col">Token</th><th scope="col">Use</th><th scope="col">Phone</th><th scope="col">From 768px</th><th scope="col">From 1440px</th></tr></thead>
+          <tbody>{fluid.map((f) => <tr><th scope="row"><code>{f.token}</code></th><td>{f.use}</td><td>{f.phone}px</td><td>{f.tablet}px</td><td>{f.wide}px</td></tr>)}</tbody>
+        </table>
+      </div>
     </Section>
 
-    <Section title="Every element">
-      <p>Use these to check the page in the browser's developer tools. The values are the same at every screen width; under 640px the Education and Languages columns stack.</p>
-      {elements.map((g) => (
-        <div class="spec">
-          <h3>{g.area}</h3>
-          <div class="table">
-            <table>
-              <thead><tr><th>Element</th><th>Pixels</th><th>Token</th></tr></thead>
-              <tbody>
-                {g.items.map((i) => <tr><td>{i.name}</td><td>{i.px}</td><td><code>{i.token}</code></td></tr>)}
-              </tbody>
-            </table>
+    <Section title="Rules">
+      <ol class="rules">{rules.map((r) => <li>{r}</li>)}</ol>
+    </Section>
+
+    <Section title="Every element" note="To check a page in the browser's developer tools.">
+      <div class="specs">
+        {elements.map((g) => (
+          <div>
+            <h3>{g.area}</h3>
+            <div class="table" tabindex="0" role="region" aria-label={g.area}>
+              <table>
+                <thead class="visually-hidden"><tr><th scope="col">Element</th><th scope="col">Pixels</th><th scope="col">Token</th></tr></thead>
+                <tbody>{g.items.map((i) => <tr><th scope="row">{i.name}</th><td>{i.px}</td><td><code>{i.token}</code></td></tr>)}</tbody>
+              </table>
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </Section>
   </main>
   <SiteFooter />
 </Base>
+
+<script>
+  import { initStretch } from '../../scripts/stretch';
+  document.querySelectorAll<HTMLElement>('[data-stretch]').forEach(initStretch);
+</script>

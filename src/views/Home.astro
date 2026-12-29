@@ -4,84 +4,131 @@ import Base from '../layouts/Base.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Section from '../components/Section.astro';
-import Card from '../components/Card.astro';
+import Stretch from '../components/Stretch.astro';
+import Timeline from '../components/Timeline.astro';
 import IconLink from '../components/IconLink.astro';
-import TagList from '../components/TagList.astro';
+import Arrow from '../components/Arrow.astro';
 import { profile, roles } from '../data/profile';
-import { t, langOf, localePath, monthYear } from '../i18n';
+import { monthsFrom } from '../data/session';
+import { awatto } from '../data/music';
+import { postsListedIn, postPath } from '../data/blog';
+import { t, langOf, localePath, monthYear, duration, formatDate } from '../i18n';
+import '../styles/timeline.css';
+import '../styles/home.css';
 
 const lang = langOf(Astro.currentLocale);
 const text = t(lang);
 const home = text.home;
 const path = (p: string) => localePath(lang, p);
+
+// Experience is drawn on its own scale: January 2016 to December 2026, the years in software.
+const FROM = 2016;
+const SCALE_YEARS = 11;
+const jobs = roles.map((r) => {
+  const start = monthsFrom(r.start, FROM);
+  const months = monthsFrom(r.end, FROM) + 1 - start;
+  return { ...r, from: start / (SCALE_YEARS * 12), span: months / (SCALE_YEARS * 12), months };
+});
+const longest = Math.max(...jobs.map((j) => j.months));
+const [post] = await postsListedIn(lang);
+const poster = awatto.shows[0];
 ---
 <Base>
-  <SiteHeader
-    nav={[
-      { label: home.nav.experience, href: '#experience' },
-      { label: home.nav.stack, href: '#stack' },
-      { label: home.nav.contact, href: '#contact' },
-      { label: home.nav.blog, href: path('/blog/') },
-    ]}
-  />
+  <SiteHeader />
 
-  <main>
-    <section class="hero">
-      <div class="wrap">
-        <h1>{text.site.title}<span class="accent">.</span></h1>
-        <p class="focus">{home.location}</p>
-        <p class="lead">{home.summary}</p>
+  <main id="content" tabindex="-1">
+    <div class="wrap opening">
+      <Stretch as="h1" lines={['Nicolás', 'Román']} phase={3.6} live />
+      <div class="intro">
+        <p class="role-now display">{text.site.title}<span>{home.location}</span></p>
+        <p class="summary">{home.summary}</p>
         <ul class="links">
           {profile.links.map((l) => <li><IconLink label={l.label} icon={l.icon} href={l.href} /></li>)}
-          <li><IconLink label={home.nav.blog} icon="notebook" href={path('/blog/')} external={false} /></li>
+          <li><IconLink label={text.header.nav.blog} icon="notebook" href={path('/blog/')} external={false} /></li>
         </ul>
       </div>
-    </section>
+      <Timeline />
+    </div>
 
-    <Section id="experience" title={home.experience}>
-      {roles.map((r) => (
-        <Card title={r.company} subtitle={home.roles[r.key].title} meta={`${monthYear(r.start, lang)} – ${monthYear(r.end, lang)}`}>
-          <ul>{home.roles[r.key].points.map((p) => <li>{p}</li>)}</ul>
-        </Card>
-      ))}
-      <p class="muted">{home.before.text} <a href={path('/sound-engineer/')}>{home.before.link}</a>.</p>
+    <Section id="experience" title={home.experience} note={home.experienceNote}>
+      <div class="jobs" data-track="code" style={`--years:${SCALE_YEARS}`}>
+        <p class="jobs-years" aria-hidden="true">{Array.from({ length: SCALE_YEARS }, (_, i) => <span>{FROM + i}</span>)}</p>
+        {jobs.map((j) => (
+          <article class="job" id={j.key} style={`--start:${+j.from.toFixed(5)};--span:${+j.span.toFixed(5)};--short:${+((j.months / longest) * 100).toFixed(2)}%`}>
+            <div class="job-name"><Stretch as="h3" lines={[j.company]} em={(j.span * 1344) / 118} /></div>
+            <div class="job-body">
+              <p class="job-title">{home.roles[j.key].title}</p>
+              <p class="job-time muted">{monthYear(j.start, lang)} – {monthYear(j.end, lang)}, {duration(j.months, lang)}</p>
+              <ul>{home.roles[j.key].points.map((p) => <li>{p}</li>)}</ul>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="before on-track covers" data-track="sound">
+        <h3 class="before-title">{home.before.title}<span>{home.before.years}</span></h3>
+        <p class="before-text">{home.before.text.split('8-47 films').map((part, i) => <>{i > 0 && <span class="nowrap">8-47 films</span>}{part}</>)}</p>
+        <a class="cover-link" href={path('/sound-engineer/')}>{home.before.link} <Arrow /></a>
+      </div>
     </Section>
 
     <Section id="stack" title={home.stackTitle}>
       <dl class="stack">
         {home.stack.map(({ group, items }) => (
-          <div>
+          <div class="strip">
             <dt>{group}</dt>
-            <dd><TagList items={items} /></dd>
+            <dd><ul class="plain">{items.map((i) => <li>{i}</li>)}</ul></dd>
           </div>
         ))}
       </dl>
     </Section>
 
-    <Section id="education" class="two">
-      <div>
-        <h2>{home.educationTitle}</h2>
-        <ul class="plain">
-          {home.education.map((e) => <li><strong>{e.degree}</strong><br /><span class="muted">{e.school} · {e.years}</span></li>)}
+    <div class="wrap pair" id="education">
+      <section>
+        <div class="section-head"><h2>{home.educationTitle}</h2></div>
+        <ul class="plain studies">
+          {home.education.map((e) => <li><h3>{e.degree}</h3><p class="muted">{e.school}, <span class="nowrap">{e.years}</span></p></li>)}
         </ul>
-      </div>
-      <div>
-        <h2>{home.languagesTitle}</h2>
-        <ul class="plain">{home.languages.map((l) => <li>{l}</li>)}</ul>
-      </div>
-    </Section>
+      </section>
+      <section>
+        <div class="section-head"><h2>{home.languagesTitle}</h2></div>
+        <ul class="plain studies">{home.languages.map((l) => <li>{l}</li>)}</ul>
+      </section>
+    </div>
 
     <Section id="contact" title={home.contactTitle}>
-      <p>{home.contact.before}<a href={profile.links[0].href} rel="me noopener" target="_blank">LinkedIn</a>{home.contact.after}</p>
+      <p class="contact display">{home.contact.before}<a href={profile.links[0].href} rel="me noopener" target="_blank">LinkedIn</a>{home.contact.after}</p>
     </Section>
 
     <Section id="about" title={home.aboutTitle}>
-      <div class="sub" id="music">
-        <h3>{home.musicTitle}</h3>
-        <p>{home.hobby.text} <a href={path('/music/')}>{home.hobby.link}</a>.</p>
+      <div class="doors">
+        <div class="door door-music on-track covers" data-track="music" id="music">
+          <div class="door-text">
+            <h3>{home.musicTitle}</h3>
+            <p class="door-lead">{home.hobby.text}</p>
+            <a class="cover-link" href={path('/music/')}>{home.hobby.link} <Arrow /></a>
+          </div>
+          <img src={poster.poster.src} width={poster.poster.width} height={poster.poster.height} alt="" loading="lazy" decoding="async" />
+        </div>
+        {post && (
+          <div class="door on-track covers" data-track="words">
+            <div class="door-text">
+              <h3>{home.blogTitle}</h3>
+              <p class="door-lead"><time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date, lang)}</time></p>
+              <a class="cover-link door-post" lang={post.data.lang} href={postPath(post)}>{post.data.title} <Arrow /></a>
+            </div>
+          </div>
+        )}
       </div>
     </Section>
   </main>
 
   <SiteFooter />
 </Base>
+
+<script>
+  import { initStretch } from '../scripts/stretch';
+  import { initTimeline } from '../scripts/timeline';
+  document.querySelectorAll<HTMLElement>('[data-stretch]').forEach(initStretch);
+  const timeline = document.querySelector<HTMLElement>('.timeline');
+  if (timeline) initTimeline(timeline);
+</script>
